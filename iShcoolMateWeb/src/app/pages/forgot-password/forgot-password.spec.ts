@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { ForgotPassword } from './forgot-password';
 
@@ -8,7 +9,8 @@ describe('ForgotPasswordComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ForgotPassword]
+      imports: [ForgotPassword],
+      providers: [provideRouter([])]
     });
     fixture = TestBed.createComponent(ForgotPassword);
     component = fixture.componentInstance;

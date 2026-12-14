@@ -1,0 +1,86 @@
+<section class="register-page">
+  <div class="register-shell">
+    <aside class="register-intro">
+      <div class="text-6xl mb-6" aria-hidden="true">🎓</div>
+      <p class="text-sm font-bold uppercase tracking-[0.18em] text-sky-100">Administration</p>
+      <h2 class="mt-3 text-3xl font-bold leading-tight md:text-4xl">Create a school account</h2>
+      <p class="mt-5 leading-relaxed text-sky-50">Create an account and assign a role allowed by your access level.</p>
+      <div class="mt-8 space-y-4 text-sm">
+        <p>✓ Accounts are added to the school directory</p>
+        <p>✓ Students appear in student records</p>
+        <p>✓ Email/password and mobile/OTP sign-in supported</p>
+      </div>
+    </aside>
+
+    <section class="register-form-panel">
+      <div class="mb-6">
+        <p class="text-sm text-slate-600">Complete the required account details.</p>
+      </div>
+
+      <form class="register-form" (ngSubmit)="register()" #registerForm="ngForm" novalidate>
+        <div class="register-field">
+          <label>Assigned role(s)</label>
+          <div class="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2" role="group" aria-label="Account roles">
+            @for (item of availableRoles; track item.role) {
+              <label class="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+                <input type="checkbox" [ngModel]="accountRoles.includes(item.role)" (ngModelChange)="toggleRole(item.role, $event)" [ngModelOptions]="{standalone: true}">
+                <span><strong>{{ item.label }}</strong><small class="block text-xs text-slate-500">{{ item.category }}</small></span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="register-field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" [(ngModel)]="fullName" required minlength="2" autocomplete="name" placeholder="Enter full name">
+        </div>
+
+        <div class="register-grid">
+          <div class="register-field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" [(ngModel)]="email" required email autocomplete="email" placeholder="name@school.com">
+          </div>
+          <div class="register-field">
+            <label for="mobileNumber">Mobile number</label>
+            <input id="mobileNumber" name="mobileNumber" type="tel" [(ngModel)]="mobileNumber" required pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10-digit number">
+          </div>
+        </div>
+
+        @if (accountRoles.includes('STUDENT')) {
+          <div class="register-grid">
+            <div class="register-field">
+              <label for="className">Class (optional)</label>
+              <input id="className" name="className" type="text" [(ngModel)]="className" placeholder="For example, Class 5">
+            </div>
+            <div class="register-field">
+              <label for="section">Section (optional)</label>
+              <input id="section" name="section" type="text" [(ngModel)]="section" placeholder="For example, A">
+            </div>
+          </div>
+        }
+
+        <div class="register-grid">
+          <div class="register-field">
+            <label for="password">Initial password</label>
+            <input id="password" name="password" type="password" [(ngModel)]="password" required autocomplete="new-password" placeholder="At least 8 characters">
+            @if (password && !isStrongPassword) { <p class="field-error">Use uppercase, lowercase, a number, and a symbol.</p> }
+          </div>
+          <div class="register-field">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" [(ngModel)]="confirmPassword" required autocomplete="new-password" placeholder="Re-enter password">
+            @if (confirmPassword && !passwordsMatch()) { <p class="field-error">Passwords do not match.</p> }
+          </div>
+        </div>
+
+        @if (feedback) {
+          <p role="status" class="register-feedback" [class.feedback-success]="success" [class.feedback-error]="!success">{{ feedback }}</p>
+        }
+
+        <button type="submit" [disabled]="registerForm.invalid || !accountRoles.length || !isValidEmail() || !isValidMobile() || !isStrongPassword || !passwordsMatch()" class="register-submit">
+          Create account
+        </button>
+      </form>
+      <p class="mt-4 text-xs leading-relaxed text-slate-500">Accounts are saved in this browser in this frontend-only installation. Connect a server-side user API before storing real school accounts.</p>
+    </section>
+  </div>
+</section>

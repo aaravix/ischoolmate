@@ -1,0 +1,77 @@
+@if (slides.length) {
+  <section
+    class="school-carousel"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="School highlights"
+    (mouseenter)="pauseOnHover()"
+    (mouseleave)="resumeAfterHover()"
+  >
+    <div class="school-carousel__stage">
+      @for (slide of slides; track slide.id; let index = $index) {
+        <article
+          class="school-carousel__slide"
+          [class.school-carousel__slide--active]="index === activeIndex"
+          [attr.aria-hidden]="index !== activeIndex"
+          [attr.aria-label]="(index + 1) + ' of ' + slides.length + ': ' + slide.title"
+          aria-roledescription="slide"
+          role="group"
+        >
+          <img
+            class="school-carousel__image"
+            [src]="slide.imageUrl"
+            [alt]="slide.imageAlt"
+            [attr.loading]="index === activeIndex ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="index === activeIndex ? 'high' : 'auto'"
+          >
+          <div class="school-carousel__shade" aria-hidden="true"></div>
+          <div class="school-carousel__copy">
+            <p class="school-carousel__eyebrow">{{ slide.eyebrow }}</p>
+            <h2>{{ slide.title }}</h2>
+            <p class="school-carousel__description">{{ slide.description }}</p>
+            <a class="school-carousel__link" [href]="slide.actionUrl">
+              {{ slide.actionLabel }} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (slides.length > 1) {
+      <div class="school-carousel__controls" aria-label="Carousel controls">
+        <div class="school-carousel__pagination" role="group" aria-label="Choose a slide">
+          @for (slide of slides; track slide.id; let index = $index) {
+            <button
+              type="button"
+              class="school-carousel__dot"
+              [class.school-carousel__dot--active]="index === activeIndex"
+              [attr.aria-current]="index === activeIndex ? 'true' : null"
+              [attr.aria-label]="'Show slide ' + (index + 1) + ': ' + slide.title"
+              (click)="showSlide(index)"
+            ></button>
+          }
+          <span class="school-carousel__count">
+            {{ (activeIndex + 1).toString().padStart(2, '0') }} / {{ slides.length.toString().padStart(2, '0') }}
+          </span>
+        </div>
+
+        <div class="school-carousel__buttons">
+          <button type="button" aria-label="Previous slide" (click)="previous()">←</button>
+          <button
+            type="button"
+            [attr.aria-label]="userPaused ? 'Resume automatic slides' : 'Pause automatic slides'"
+            [attr.aria-pressed]="userPaused"
+            (click)="togglePlayback()"
+          >
+            {{ userPaused ? 'Play' : 'Pause' }}
+          </button>
+          <button type="button" aria-label="Next slide" (click)="next()">→</button>
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="school-carousel school-carousel--empty" aria-label="School highlights">
+    <p>School highlights will appear here.</p>
+  </section>
+}

@@ -110,10 +110,7 @@
                     </div>
 
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <label class="flex items-center gap-2 text-sm text-slate-700">
-                            <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" class="accent-sky-500 w-4 h-4">
-                            Remember me
-                        </label>
+                        <span class="text-sm text-slate-500">Session ends when this tab closes</span>
                         <a routerLink="/forgot-password" class="text-sm font-semibold text-sky-600 hover:text-slate-900 hover:underline">
                             Forgot Password?
                         </a>
@@ -196,18 +193,21 @@
                     }
                 }
 
+                @if (infoMessage) {
+                    <p role="status" class="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ infoMessage }}</p>
+                }
+                @if (errorMessage) {
+                    <p role="alert" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage }}</p>
+                }
+
                 <p class="text-sm text-slate-600 text-center mt-4 mb-4">OR</p>
                 <button
                     type="button"
                     (click)="setLoginMode(loginMode === 'email' ? 'otp' : 'email')"
                     class="w-full border border-gray-300 text-slate-700 py-3 rounded-lg font-bold text-lg hover:bg-gray-50 transition duration-300"
                 >
-                    {{ loginMode === 'email' ? 'Login with Mobile OTP' : 'Login with Email and Password' }}
+                    {{ loginMode === 'email' ? 'Login with Mobile Number' : 'Login with Email' }}
                 </button>
-                <p class="text-sm text-slate-600 text-center mt-4">
-                    New to the platform?
-                    <a routerLink="/register" class="text-sky-600 hover:underline">Create an account</a>
-                </p>
             </form>
 
         </div>

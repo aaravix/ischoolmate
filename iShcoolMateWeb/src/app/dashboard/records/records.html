@@ -1,0 +1,202 @@
+@if (section === 'students') {
+  @if (isAdmin) {
+    <nav class="mb-5 flex flex-wrap gap-2" aria-label="People modules">
+      <a routerLink="/dashboard/students" class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white">Students</a>
+      <a routerLink="/dashboard/teachers" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Teachers</a>
+      <a routerLink="/dashboard/staff" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Staff</a>
+    </nav>
+  }
+  <div class="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+    <nav class="overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label="Student list">
+      <div class="border-b border-slate-100 px-4 py-3"><h3 class="font-bold text-slate-900">Students</h3><p class="text-xs text-slate-500">{{ visibleStudents.length }} records</p></div>
+      <div class="max-h-[65vh] overflow-y-auto p-2">
+        @for (student of visibleStudents; track student.id) {
+          <button type="button" class="mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-slate-50"
+            [class.bg-sky-50]="selectedStudent?.id === student.id" [attr.aria-pressed]="selectedStudent?.id === student.id"
+            (click)="selectStudent(student)">
+            <span class="grid h-9 w-9 flex-none place-items-center rounded-full bg-sky-100 font-bold text-sky-800">{{ student.name.slice(0, 1) }}</span>
+            <span class="min-w-0 flex-1"><strong class="block truncate text-sm text-slate-900">{{ student.name }}</strong><small class="block truncate text-xs text-slate-500">{{ student.className }} · {{ student.status }}</small></span>
+          </button>
+        }
+        @empty { <p class="p-4 text-sm text-slate-500">No student records available.</p> }
+      </div>
+    </nav>
+
+    @if (selectedStudent; as student) {
+      <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 p-5">
+          <div><h3 class="text-lg font-bold text-slate-900">{{ student.name }}</h3><p class="mt-1 text-sm text-slate-500">{{ student.className }} · Section {{ student.section }} · {{ student.status }}</p></div>
+          <span class="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-800">{{ student.attendance }}% attendance</span>
+        </div>
+        <nav class="flex gap-1 overflow-x-auto border-b border-slate-100 px-4 pt-3" aria-label="Student details sections">
+          <button type="button" class="whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50" [class.student-tab-active]="activeStudentTab === 'details'" (click)="openStudentTab('details')">Details</button>
+          <button type="button" class="whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50" [class.student-tab-active]="activeStudentTab === 'attendance'" (click)="openStudentTab('attendance')">Attendance</button>
+          <button type="button" class="whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50" [class.student-tab-active]="activeStudentTab === 'assignments'" (click)="openStudentTab('assignments')">Assignments</button>
+          <button type="button" class="whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50" [class.student-tab-active]="activeStudentTab === 'leave'" (click)="openStudentTab('leave')">Leave</button>
+        </nav>
+        <div class="p-5">
+          @if (activeStudentTab === 'details') {
+            <div class="grid gap-5 sm:grid-cols-2">
+              <p class="text-xs text-slate-500">Class incharge<strong class="mt-1 block text-sm text-slate-800">{{ student.incharge }}</strong></p>
+              <p class="text-xs text-slate-500">Supervisor<strong class="mt-1 block text-sm text-slate-800">{{ student.supervisor }}</strong></p>
+              <p class="text-xs text-slate-500">Principal<strong class="mt-1 block text-sm text-slate-800">{{ student.principal }}</strong></p>
+              <div class="text-xs text-slate-500">Parent / Guardian<strong class="mt-1 block text-sm text-slate-800">{{ student.parent }}</strong><a class="mt-1 block text-xs text-sky-700" [href]="'mailto:' + student.parentEmail">{{ student.parentEmail }}</a><a class="mt-1 block text-xs text-sky-700" [href]="'tel:' + student.parentMobile">{{ student.parentMobile }}</a></div>
+            </div>
+            <h4 class="mt-6 text-sm font-semibold text-slate-800">Subjects</h4>
+            <div class="mt-2 flex flex-wrap gap-2">@for (subject of student.subjects; track subject) { <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{{ subject }}</span> } @empty { <span class="text-sm text-slate-500">Subjects are assigned after admission.</span> }</div>
+          }
+          @if (activeStudentTab === 'attendance') {
+            <p class="text-sm text-slate-500">Current attendance rate</p>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ student.attendance }}%</p>
+            <p class="mt-2 text-sm text-slate-500">Attendance history is shown from the records available for this student.</p>
+          }
+          @if (activeStudentTab === 'assignments') {
+            <h4 class="font-semibold text-slate-900">Assignments</h4>
+            @for (assignment of student.assignments; track assignment) {
+              <p class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{{ assignment }}</p>
+            } @empty { <p class="mt-3 text-sm text-slate-500">No assignments are currently listed.</p> }
+          }
+          @if (activeStudentTab === 'leave') {
+            <div class="flex flex-wrap items-center justify-between gap-3"><h4 class="font-semibold text-slate-900">Leave history</h4><a routerLink="/dashboard/leave" class="text-sm font-semibold text-sky-700 hover:underline">Open leave applications</a></div>
+            @for (leave of selectedStudentLeaves; track leave['id']) {
+              <article class="mt-3 rounded-lg bg-slate-50 p-3">
+                <div class="flex justify-between gap-3"><strong class="text-sm">{{ leave['status'] }}</strong><span class="text-xs text-slate-500">{{ leave['startDate'] }} – {{ leave['endDate'] }}</span></div>
+                <p class="mt-1 text-sm text-slate-600">{{ leave['reason'] }}</p>
+              </article>
+            } @empty { <p class="mt-3 text-sm text-slate-500">No leave requests for this student.</p> }
+          }
+        </div>
+      </section>
+    } @else {
+      <p class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Select a student to view their details.</p>
+    }
+  </div>
+}
+
+@if (section === 'attendance') {
+  @if (isParent && students.length > 1) {
+    <label class="mb-4 block max-w-sm text-sm font-semibold text-slate-700">Select student
+      <select [(ngModel)]="selectedStudentId" class="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3">
+        <option value="">All children</option>@for (student of students; track student.id) { <option [value]="student.id">{{ student.name }}</option> }
+      </select>
+    </label>
+  }
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="grid grid-cols-3 gap-3 border-b bg-slate-50 px-5 py-3 text-xs font-bold uppercase text-slate-500"><span>Student</span><span>Class</span><span>Attendance</span></div>
+    @for (student of visibleStudents; track student.id) {
+      <div class="grid grid-cols-3 gap-3 border-b border-slate-100 px-5 py-4 text-sm last:border-0"><span class="font-semibold">{{ student.name }}</span><span>{{ student.className }}</span><span class="font-semibold text-emerald-700">{{ student.attendance }}%</span></div>
+    }
+  </div>
+  <p class="mt-3 text-xs text-slate-500">Attendance values are school records shown for this installation.</p>
+}
+
+@if (section === 'assignments') {
+  @if (isParent && students.length > 1) {
+    <label class="mb-4 block max-w-sm text-sm font-semibold text-slate-700">Select student
+      <select [(ngModel)]="selectedStudentId" class="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3">
+        <option value="">All children</option>@for (student of students; track student.id) { <option [value]="student.id">{{ student.name }}</option> }
+      </select>
+    </label>
+  }
+  <div class="grid gap-4 md:grid-cols-2">
+    @for (student of visibleStudents; track student.id) {
+      @for (assignment of student.assignments; track assignment) {
+        <article class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">{{ student.name }} · {{ student.className }}</p>
+          <h3 class="mt-2 font-bold text-slate-900">{{ assignment }}</h3>
+          <p class="mt-2 text-sm text-slate-500">Assigned by {{ student.incharge }} · Status: In progress</p>
+        </article>
+      }
+    }
+  </div>
+}
+
+@if (section === 'leave') {
+  <div class="grid gap-5 lg:grid-cols-2">
+    <form class="rounded-2xl border border-slate-200 bg-white p-5" (ngSubmit)="submitLeave()">
+      <h3 class="font-bold text-slate-900">Apply for leave</h3>
+      @if (leaveTargetTypes.length > 0) {
+        <label class="mt-4 block text-sm font-medium">Apply for whom
+          <select name="leaveTargetType" [(ngModel)]="leaveTargetType" (ngModelChange)="onLeaveTargetTypeChanged()" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+            @for (option of leaveTargetTypes; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+        </label>
+        @if (leaveTargetType === 'ME' || leaveTargetType === 'PRINCIPAL') {
+          @if (selectedLeaveTarget; as target) {
+            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Applying for <strong class="text-slate-900">{{ target.name }}</strong></p>
+          }
+        } @else {
+          <label class="mt-4 block text-sm font-medium">Search by name, mobile, or email
+            <input name="leaveTargetSearch" type="search" [(ngModel)]="leaveTargetSearch" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Type a name, phone number, or email">
+          </label>
+          <label class="mt-4 block text-sm font-medium">Select person
+            <select name="leaveTargetId" [(ngModel)]="leaveTargetId" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+              <option value="">Choose a person</option>
+              @for (target of filteredLeaveTargetOptions; track target.id) {
+                <option [value]="target.id">{{ target.name }} · {{ target.mobile }} · {{ target.email }}</option>
+              } @empty { <option value="" disabled>No matching people found</option> }
+            </select>
+          </label>
+        }
+      }
+      @if (isParent) {
+        <label class="mt-4 block text-sm font-medium">Student
+          <select name="student" [(ngModel)]="selectedStudentId" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+            <option value="">Select a child</option>@for (student of students; track student.id) { <option [value]="student.id">{{ student.name }}</option> }
+          </select>
+        </label>
+      }
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <label class="text-sm font-medium">From<input name="startDate" type="date" [(ngModel)]="startDate" required class="mt-1 w-full rounded-lg border border-slate-300 p-3"></label>
+        <label class="text-sm font-medium">To<input name="endDate" type="date" [(ngModel)]="endDate" required class="mt-1 w-full rounded-lg border border-slate-300 p-3"></label>
+      </div>
+      <label class="mt-4 block text-sm font-medium">Reason<textarea name="reason" [(ngModel)]="reason" required rows="3" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Add a reason for the request"></textarea></label>
+      @if (feedback) { <p class="mt-3 text-sm text-sky-800" role="status">{{ feedback }}</p> }
+      <button class="mt-4 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700">Submit application</button>
+    </form>
+    <section class="rounded-2xl border border-slate-200 bg-white p-5">
+      <h3 class="font-bold text-slate-900">Leave requests</h3>
+      @for (leave of leaves; track leave['id']) {
+        <article class="mt-4 border-t border-slate-100 pt-4">
+          <div class="flex justify-between gap-2">
+            <strong class="text-sm">{{ leave['targetName'] || studentName(leave['studentId']) }}</strong>
+            <span class="text-xs font-semibold text-amber-700">{{ leave['status'] }}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">{{ leave['targetType'] || leave['targetRole'] || 'Student' }}@if (leave['targetMobile'] || leave['targetEmail']) { · {{ leave['targetMobile'] }} · {{ leave['targetEmail'] }} }</p>
+          <p class="mt-1 text-sm text-slate-500">{{ leave['startDate'] }} to {{ leave['endDate'] }}</p>
+          <p class="mt-1 text-sm">{{ leave['reason'] }}</p>
+          @if (auth.canUpdateLeave(leave) && leave['status'] === 'Pending') {
+            <div class="mt-3 flex gap-2">
+              <button class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, true)">Approve</button>
+              <button class="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, false)">Reject</button>
+            </div>
+          }
+        </article>
+      } @empty { <p class="mt-4 text-sm text-slate-500">No leave applications have been submitted.</p> }
+    </section>
+  </div>
+}
+
+@if (section === 'messages') {
+  <div class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-5">
+    <h3 class="font-bold text-slate-900">Write to the school</h3>
+    <p class="mt-1 text-sm text-slate-500">Send a message to the principal, supervisor, class incharge, or teacher.</p>
+    <form class="mt-5" (ngSubmit)="sendMessage()">
+      <label class="block text-sm font-medium">Recipient<select name="recipient" [(ngModel)]="recipient" class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+        <option>Principal</option><option>Supervisor</option><option>Class Incharge</option><option>Teacher</option>
+      </select></label>
+      <label class="mt-4 block text-sm font-medium">Message<textarea name="message" [(ngModel)]="message" required rows="5" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Type your message"></textarea></label>
+      @if (feedback) { <p class="mt-3 text-sm text-sky-800" role="status">{{ feedback }}</p> }
+      <button class="mt-4 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700">Send message</button>
+    </form>
+    <section class="mt-6 border-t border-slate-100 pt-5">
+      <h4 class="font-semibold text-slate-800">Sent messages</h4>
+      @for (sent of messages; track $index) {
+        <article class="mt-3 rounded-lg bg-slate-50 p-3">
+          <div class="flex justify-between gap-3"><strong class="text-sm">{{ sent['recipient'] }}</strong><time class="text-xs text-slate-500">{{ sent['date'] }}</time></div>
+          <p class="mt-2 text-sm text-slate-600">{{ sent['message'] }}</p>
+        </article>
+      } @empty { <p class="mt-2 text-sm text-slate-500">No messages sent yet.</p> }
+    </section>
+  </div>
+}

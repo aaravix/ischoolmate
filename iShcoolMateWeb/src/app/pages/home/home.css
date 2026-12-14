@@ -2,6 +2,10 @@
   transition: color 0.3s ease;
 }
 
+.home-hero {
+  --carousel-viewport-offset: 112px;
+}
+
 .nav-link:hover {
   color: #38bdf8;
 }
@@ -16,4 +20,10 @@
 .service-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 25px rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 767px) {
+  .home-hero {
+    --carousel-viewport-offset: 81px;
+  }
 }
