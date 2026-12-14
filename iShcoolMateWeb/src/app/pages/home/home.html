@@ -1,5 +1,12 @@
+<!-- CAROUSEL SECTION -->
+<section id="home" class="home-hero px-4 py-2 md:px-2 md:py-4">
+  <div class="mx-auto max-w-7xl">
+    <app-school-carousel [slides]="heroSlides"></app-school-carousel>
+  </div>
+</section>
+
 <!-- HERO SECTION -->
-<section id="home" class="bg-sky-50">
+<section id="home" class="bg-sky-50  py-20">
 
   <div class="max-w-7xl mx-auto px-6 py-20
               grid md:grid-cols-2 gap-12 items-center">
@@ -28,13 +35,11 @@
 
       <div class="flex flex-wrap gap-4 mt-8">
 
-        <a routerLink="/login"
-           class="login-btn px-7 py-3">
+        <a routerLink="/login" class="login-btn px-7 py-3">
           Get Started
         </a>
 
-        <a href="#services"
-           class="border-2 border-sky-500 text-sky-600
+        <a href="#services" class="border-2 border-sky-500 text-sky-600
                   px-7 py-3 rounded-lg font-semibold
                   hover:bg-sky-500 hover:text-white transition">
           Explore Services
@@ -63,21 +68,21 @@
         <div class="grid grid-cols-2 gap-4 mt-8">
 
           @for (item of [
-            {icon: '👨‍🎓', title: 'Students'},
-            {icon: '👩‍🏫', title: 'Teachers'},
-            {icon: '📚', title: 'Academics'},
-            {icon: '📊', title: 'Reports'}
+          {icon: '👨‍🎓', title: 'Students'},
+          {icon: '👩‍🏫', title: 'Teachers'},
+          {icon: '📚', title: 'Academics'},
+          {icon: '📊', title: 'Reports'}
           ]; track item.title) {
 
-            <div class="bg-white rounded-xl p-5">
+          <div class="bg-white rounded-xl p-5">
 
-              <div class="text-3xl">{{ item.icon }}</div>
+            <div class="text-3xl">{{ item.icon }}</div>
 
-              <p class="font-semibold text-slate-900 mt-2">
-                {{ item.title }}
-              </p>
+            <p class="font-semibold text-slate-900 mt-2">
+              {{ item.title }}
+            </p>
 
-            </div>
+          </div>
 
           }
 
@@ -86,15 +91,11 @@
       </div>
 
     </div>
-
   </div>
-
 </section>
-
 
 <!-- SERVICES -->
 <section id="services" class="bg-white py-20">
-
   <div class="max-w-7xl mx-auto px-6">
 
     <div class="text-center mb-14">
@@ -113,28 +114,27 @@
 
       @for (service of services; track service.title) {
 
-        <div class="service-card">
+      <div class="service-card">
 
-          <div class="text-4xl mb-5">
-            {{ service.icon }}
-          </div>
-
-          <h3 class="text-xl font-bold text-slate-900">
-            {{ service.title }}
-          </h3>
-
-          <p class="text-slate-600 mt-3 leading-relaxed">
-            {{ service.description }}
-          </p>
-
+        <div class="text-4xl mb-5">
+          {{ service.icon }}
         </div>
+
+        <h3 class="text-xl font-bold text-slate-900">
+          {{ service.title }}
+        </h3>
+
+        <p class="text-slate-600 mt-3 leading-relaxed">
+          {{ service.description }}
+        </p>
+
+      </div>
 
       }
 
     </div>
 
   </div>
-
 </section>
 
 
@@ -198,8 +198,7 @@
       Have questions? We'd love to hear from you.
     </p>
 
-    <a href="mailto:info@ischoolmate.com"
-       class="inline-block login-btn mt-8 px-8 py-3">
+    <a href="mailto:info@ischoolmate.com" class="inline-block login-btn mt-8 px-8 py-3">
       Contact Us
     </a>
 
