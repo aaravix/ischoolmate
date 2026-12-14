@@ -1,0 +1,26 @@
+.nav-link {
+  color: #334155;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  color: #38bdf8;
+}
+
+.login-btn {
+  display: inline-block;
+  background-color: #38bdf8;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background-color: #0f172a;
+}
+
+[hidden] {
+  display: none !important;
+}

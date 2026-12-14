@@ -1,0 +1,125 @@
+<header class="sticky top-0 z-50 bg-white shadow-md">
+
+  <nav class="max-w-7xl mx-auto px-6 py-4
+              flex items-center justify-between">
+
+    <!-- LOGO -->
+    <a routerLink="/"
+       (click)="closeMenu()"
+       class="text-2xl font-bold text-slate-900">
+
+      iSchool<span class="text-sky-500">Mate</span>
+
+    </a>
+
+
+    <!-- DESKTOP NAVIGATION -->
+    <div class="hidden md:flex items-center gap-8
+                font-medium text-slate-700">
+
+      <!-- Home: Hidden on Home page -->
+      <a routerLink="/"
+         routerLinkActive
+         #homeActive="routerLinkActive"
+         [routerLinkActiveOptions]="{ exact: true }"
+         [hidden]="homeActive.isActive"
+         class="nav-link">
+        Home
+      </a>
+
+
+      <!-- Services -->
+      <a href="/#services" class="nav-link">
+        Services
+      </a>
+
+
+      <!-- About -->
+      <a href="/#about" class="nav-link">
+        About Us
+      </a>
+
+
+      <!-- Contact -->
+      <a href="/#contact" class="nav-link">
+        Contact
+      </a>
+
+
+      <!-- Login: Hidden on Login page -->
+      <a routerLink="/login"
+         routerLinkActive
+         #loginActive="routerLinkActive"
+         [routerLinkActiveOptions]="{ exact: true }"
+         [hidden]="loginActive.isActive"
+         class="login-btn px-7 py-3">
+        Login
+      </a>
+
+    </div>
+
+
+    <!-- MOBILE MENU BUTTON -->
+    <button
+      type="button"
+      class="md:hidden text-2xl text-slate-900"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen"
+      aria-label="Toggle navigation">
+
+      {{ menuOpen ? '✕' : '☰' }}
+
+    </button>
+
+  </nav>
+
+
+  <!-- MOBILE NAVIGATION -->
+  @if (menuOpen) {
+
+    <div class="md:hidden bg-white border-t border-sky-100
+                px-6 py-5 flex flex-col gap-5">
+
+      <a routerLink="/"
+         routerLinkActive
+         #mobileHome="routerLinkActive"
+         [routerLinkActiveOptions]="{ exact: true }"
+         [hidden]="mobileHome.isActive"
+         (click)="closeMenu()"
+         class="nav-link">
+        Home
+      </a>
+
+      <a href="/#services"
+         (click)="closeMenu()"
+         class="nav-link">
+        Services
+      </a>
+
+      <a href="/#about"
+         (click)="closeMenu()"
+         class="nav-link">
+        About Us
+      </a>
+
+      <a href="/#contact"
+         (click)="closeMenu()"
+         class="nav-link">
+        Contact
+      </a>
+
+      <a routerLink="/login"
+         routerLinkActive
+         #mobileLogin="routerLinkActive"
+         [routerLinkActiveOptions]="{ exact: true }"
+         [hidden]="mobileLogin.isActive"
+         (click)="closeMenu()"
+         class="login-btn text-center">
+        Login
+      </a>
+
+    </div>
+
+  }
+
+</header>

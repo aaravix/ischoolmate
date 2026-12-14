@@ -1,0 +1,208 @@
+<!-- HERO SECTION -->
+<section id="home" class="bg-sky-50">
+
+  <div class="max-w-7xl mx-auto px-6 py-20
+              grid md:grid-cols-2 gap-12 items-center">
+
+    <div>
+
+      <span class="text-sky-600 font-semibold
+                   uppercase tracking-widest text-sm">
+        Smart School Management
+      </span>
+
+      <h1 class="text-4xl md:text-6xl font-bold
+                 text-slate-900 mt-5 leading-tight">
+
+        Smarter Schools.
+        <span class="text-sky-500">
+          Better Future.
+        </span>
+
+      </h1>
+
+      <p class="text-slate-600 mt-6 text-lg leading-relaxed">
+        Manage students, teachers, attendance, examinations
+        and school activities from one simple platform.
+      </p>
+
+      <div class="flex flex-wrap gap-4 mt-8">
+
+        <a routerLink="/login"
+           class="login-btn px-7 py-3">
+          Get Started
+        </a>
+
+        <a href="#services"
+           class="border-2 border-sky-500 text-sky-600
+                  px-7 py-3 rounded-lg font-semibold
+                  hover:bg-sky-500 hover:text-white transition">
+          Explore Services
+        </a>
+
+      </div>
+
+    </div>
+
+
+    <!-- HERO CARD -->
+    <div class="bg-white rounded-3xl p-8 shadow-xl">
+
+      <div class="bg-sky-100 rounded-2xl p-8 text-center">
+
+        <div class="text-7xl mb-5">🎓</div>
+
+        <h2 class="text-2xl font-bold text-slate-900">
+          Welcome to iSchoolMate
+        </h2>
+
+        <p class="text-slate-600 mt-3">
+          Everything your school needs, in one place.
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 mt-8">
+
+          @for (item of [
+            {icon: '👨‍🎓', title: 'Students'},
+            {icon: '👩‍🏫', title: 'Teachers'},
+            {icon: '📚', title: 'Academics'},
+            {icon: '📊', title: 'Reports'}
+          ]; track item.title) {
+
+            <div class="bg-white rounded-xl p-5">
+
+              <div class="text-3xl">{{ item.icon }}</div>
+
+              <p class="font-semibold text-slate-900 mt-2">
+                {{ item.title }}
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- SERVICES -->
+<section id="services" class="bg-white py-20">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center mb-14">
+
+      <h2 class="text-3xl md:text-4xl font-bold text-slate-900">
+        Our Services
+      </h2>
+
+      <p class="text-slate-600 mt-4">
+        Everything you need to manage your school efficiently.
+      </p>
+
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      @for (service of services; track service.title) {
+
+        <div class="service-card">
+
+          <div class="text-4xl mb-5">
+            {{ service.icon }}
+          </div>
+
+          <h3 class="text-xl font-bold text-slate-900">
+            {{ service.title }}
+          </h3>
+
+          <p class="text-slate-600 mt-3 leading-relaxed">
+            {{ service.description }}
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ABOUT US -->
+<section id="about" class="bg-sky-50 py-20">
+
+  <div class="max-w-7xl mx-auto px-6
+              grid md:grid-cols-2 gap-12 items-center">
+
+    <div>
+
+      <h2 class="text-3xl md:text-4xl
+                 font-bold text-slate-900">
+        About iSchoolMate
+      </h2>
+
+      <p class="text-slate-600 mt-6 leading-relaxed">
+        iSchoolMate is designed to simplify school administration
+        and bring students, teachers, parents and administrators
+        together through a unified digital platform.
+      </p>
+
+      <p class="text-slate-600 mt-4 leading-relaxed">
+        Our goal is to make education management easier,
+        faster and more transparent.
+      </p>
+
+    </div>
+
+    <div class="bg-white p-10 rounded-3xl shadow-lg">
+
+      <h3 class="text-3xl font-bold text-slate-900">
+        One Platform.
+        <span class="text-sky-500">
+          Multiple Solutions.
+        </span>
+      </h3>
+
+      <p class="text-slate-600 mt-5">
+        Manage your entire school ecosystem with ease.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- CONTACT -->
+<section id="contact" class="bg-white py-20">
+
+  <div class="max-w-4xl mx-auto px-6 text-center">
+
+    <h2 class="text-3xl md:text-4xl
+               font-bold text-slate-900">
+      Get in Touch
+    </h2>
+
+    <p class="text-slate-600 mt-4">
+      Have questions? We'd love to hear from you.
+    </p>
+
+    <a href="mailto:info@ischoolmate.com"
+       class="inline-block login-btn mt-8 px-8 py-3">
+      Contact Us
+    </a>
+
+  </div>
+
+</section>
