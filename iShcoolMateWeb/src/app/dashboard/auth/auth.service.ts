@@ -174,6 +174,12 @@ export class AuthService {
       .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
   }
 
+  getStudentDirectory(): SchoolAccount[] {
+    return this.getLoginAccounts()
+      .filter(account => account.roles.includes('STUDENT'))
+      .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
+  }
+
   getEmployeeAttendance(employeeId: string): EmployeeAttendance[] {
     return (this.readJson<EmployeeAttendance[]>(EMPLOYEE_ATTENDANCE_KEY) ?? [])
       .filter(record => record.employeeId === employeeId)
@@ -272,11 +278,24 @@ export class AuthService {
     this.writeJson(NOTIFICATIONS_KEY, notices.map(item => item.id === id ? { ...item, read: true } : item));
   }
 
-  submitLeave(studentId: string, startDate: string, endDate: string, reason: string): void {
+  submitLeave(
+    target: SchoolAccount,
+    targetRole: SchoolRole,
+    targetType: string,
+    startDate: string,
+    endDate: string,
+    reason: string
+  ): void {
     const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
     entries.unshift({
-      id: `leave-${Date.now()}`,
-      studentId,
+      id: `leave-${Date.now()}-${entries.length + 1}`,
+      studentId: target.id,
+      targetId: target.id,
+      targetName: target.name,
+      targetEmail: target.email,
+      targetMobile: target.mobile,
+      targetRole,
+      targetType,
       startDate,
       endDate,
       reason,
@@ -292,9 +311,18 @@ export class AuthService {
     if (user?.roles.includes('ADMIN')) return entries;
     if (user?.roles.includes('PARENT')) {
       const childIds = new Set(this.getStudentsForCurrentUser().map(student => student.id));
-      return entries.filter(entry => childIds.has(entry['studentId'] ?? ''));
+      return entries.filter(entry => childIds.has(entry['targetId'] ?? entry['studentId'] ?? ''));
     }
-    return entries.filter(entry => entry['submittedBy'] === user?.id);
+    return entries.filter(entry => {
+      const targetId = entry['targetId'] ?? entry['studentId'] ?? '';
+      const ownRequest = entry['submittedBy'] === user?.id || targetId === user?.id;
+      const targetRole = this.getLeaveTargetRole(entry);
+      if (user?.roles.includes('SUPERVISOR')) {
+        return ownRequest || targetRole === 'STUDENT' || targetRole === 'TEACHER' || targetRole === 'STAFF';
+      }
+      if (user?.roles.includes('TEACHER')) return ownRequest || targetRole === 'STUDENT';
+      return ownRequest;
+    });
   }
 
   updateLeave(id: string, status: 'Approved' | 'Rejected'): void {
@@ -361,6 +389,23 @@ export class AuthService {
 
   private getPassword(id: string, fallback: string): string {
     return this.readJson<Record<string, string>>(PASSWORDS_KEY)?.[id] ?? fallback;
+  }
+
+  private getLeaveTargetRole(leave: Record<string, string>): SchoolRole | undefined {
+    const storedRole = leave['targetRole'];
+    if (this.isSchoolRole(storedRole)) return storedRole;
+    const targetId = leave['targetId'] ?? leave['studentId'];
+    return this.getLoginAccounts().find(account => account.id === targetId)?.roles[0];
+  }
+
+  private isSchoolRole(role: string | undefined): role is SchoolRole {
+    return role === 'ADMIN'
+      || role === 'SUPERVISOR'
+      || role === 'CLASS_INCHARGE'
+      || role === 'TEACHER'
+      || role === 'STAFF'
+      || role === 'STUDENT'
+      || role === 'PARENT';
   }
 
   private readJson<T>(key: string): T | null {

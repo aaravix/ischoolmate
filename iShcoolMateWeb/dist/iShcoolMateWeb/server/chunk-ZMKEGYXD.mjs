@@ -1,2 +1,0 @@
-import './polyfills.server.mjs';
-import{a as n}from"./chunk-26WMADGD.mjs";import"./chunk-TM6QX3OQ.mjs";import"./chunk-GSKEH33Q.mjs";import"./chunk-SHPK566G.mjs";import{Aa as a,Ua as t}from"./chunk-22FSNOHD.mjs";import"./chunk-TWD63J35.mjs";var o=class s{static \u0275fac=function(e){return new(e||s)};static \u0275cmp=a({type:s,selectors:[["app-messages-page"]],decls:1,vars:0,template:function(e,r){e&1&&t(0,"app-records")},dependencies:[n],encapsulation:2})};export{o as MessagesPage};

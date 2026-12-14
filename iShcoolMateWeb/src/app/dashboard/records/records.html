@@ -115,6 +115,30 @@
   <div class="grid gap-5 lg:grid-cols-2">
     <form class="rounded-2xl border border-slate-200 bg-white p-5" (ngSubmit)="submitLeave()">
       <h3 class="font-bold text-slate-900">Apply for leave</h3>
+      @if (leaveTargetTypes.length > 0) {
+        <label class="mt-4 block text-sm font-medium">Apply for whom
+          <select name="leaveTargetType" [(ngModel)]="leaveTargetType" (ngModelChange)="onLeaveTargetTypeChanged()" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+            @for (option of leaveTargetTypes; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+        </label>
+        @if (leaveTargetType === 'ME' || leaveTargetType === 'PRINCIPAL') {
+          @if (selectedLeaveTarget; as target) {
+            <p class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Applying for <strong class="text-slate-900">{{ target.name }}</strong></p>
+          }
+        } @else {
+          <label class="mt-4 block text-sm font-medium">Search by name, mobile, or email
+            <input name="leaveTargetSearch" type="search" [(ngModel)]="leaveTargetSearch" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Type a name, phone number, or email">
+          </label>
+          <label class="mt-4 block text-sm font-medium">Select person
+            <select name="leaveTargetId" [(ngModel)]="leaveTargetId" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
+              <option value="">Choose a person</option>
+              @for (target of filteredLeaveTargetOptions; track target.id) {
+                <option [value]="target.id">{{ target.name }} · {{ target.mobile }} · {{ target.email }}</option>
+              } @empty { <option value="" disabled>No matching people found</option> }
+            </select>
+          </label>
+        }
+      }
       @if (isParent) {
         <label class="mt-4 block text-sm font-medium">Student
           <select name="student" [(ngModel)]="selectedStudentId" required class="mt-1 w-full rounded-lg border border-slate-300 p-3">
@@ -131,20 +155,23 @@
       <button class="mt-4 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700">Submit application</button>
     </form>
     <section class="rounded-2xl border border-slate-200 bg-white p-5">
-      <h3 class="font-bold text-slate-900">Submitted requests</h3>
-      @for (leave of leaves; track $index) {
-        @if (canViewLeave(leave)) {
-          <article class="mt-4 border-t border-slate-100 pt-4">
-            <div class="flex justify-between gap-2"><strong class="text-sm">{{ studentName(leave['studentId']) }}</strong><span class="text-xs font-semibold text-amber-700">{{ leave['status'] }}</span></div>
-            <p class="mt-1 text-sm text-slate-500">{{ leave['startDate'] }} to {{ leave['endDate'] }}</p><p class="mt-1 text-sm">{{ leave['reason'] }}</p>
-            @if (isAdmin && leave['status'] === 'Pending') {
-              <div class="mt-3 flex gap-2">
-                <button class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, true)">Approve</button>
-                <button class="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, false)">Reject</button>
-              </div>
-            }
-          </article>
-        }
+      <h3 class="font-bold text-slate-900">Leave requests</h3>
+      @for (leave of leaves; track leave['id']) {
+        <article class="mt-4 border-t border-slate-100 pt-4">
+          <div class="flex justify-between gap-2">
+            <strong class="text-sm">{{ leave['targetName'] || studentName(leave['studentId']) }}</strong>
+            <span class="text-xs font-semibold text-amber-700">{{ leave['status'] }}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">{{ leave['targetType'] || leave['targetRole'] || 'Student' }}@if (leave['targetMobile'] || leave['targetEmail']) { · {{ leave['targetMobile'] }} · {{ leave['targetEmail'] }} }</p>
+          <p class="mt-1 text-sm text-slate-500">{{ leave['startDate'] }} to {{ leave['endDate'] }}</p>
+          <p class="mt-1 text-sm">{{ leave['reason'] }}</p>
+          @if (isAdmin && leave['status'] === 'Pending') {
+            <div class="mt-3 flex gap-2">
+              <button class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, true)">Approve</button>
+              <button class="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white" (click)="updateLeave(leave, false)">Reject</button>
+            </div>
+          }
+        </article>
       } @empty { <p class="mt-4 text-sm text-slate-500">No leave applications have been submitted.</p> }
     </section>
   </div>

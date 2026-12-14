@@ -2,7 +2,14 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { AuthService, SchoolStudent } from '../auth/auth.service';
+import { AuthService, SchoolAccount, SchoolRole, SchoolStudent } from '../auth/auth.service';
+
+type LeaveTargetType = 'PRINCIPAL' | 'TEACHER' | 'STAFF' | 'STUDENT' | 'ME';
+
+interface LeaveTargetTypeOption {
+  value: LeaveTargetType;
+  label: string;
+}
 
 @Component({
   selector: 'app-records',
@@ -19,8 +26,19 @@ export class Records {
   readonly isParent = this.user?.roles.includes('PARENT') ?? false;
   readonly isStudent = this.user?.roles.includes('STUDENT') ?? false;
   readonly isAdmin = this.user?.roles.includes('ADMIN') ?? false;
+  readonly isSupervisor = this.user?.roles.includes('SUPERVISOR') ?? false;
+  readonly isTeacher = this.user?.roles.includes('TEACHER') ?? false;
   selectedStudentId = this.isStudent ? this.user?.id ?? '' : '';
   activeStudentTab: 'details' | 'attendance' | 'assignments' | 'leave' = 'details';
+  leaveTargetType: LeaveTargetType = this.isAdmin
+    ? 'PRINCIPAL'
+    : this.isSupervisor
+      ? 'ME'
+      : this.isParent || this.isTeacher
+      ? 'STUDENT'
+      : 'ME';
+  leaveTargetId = this.user?.id ?? '';
+  leaveTargetSearch = '';
   startDate = '';
   endDate = '';
   reason = '';
@@ -41,6 +59,67 @@ export class Records {
   }
   get leaves(): Array<Record<string, string>> { return this.auth.getLeaves(); }
   get messages(): Array<Record<string, string>> { return this.auth.getMessages(); }
+  get leaveTargetTypes(): LeaveTargetTypeOption[] {
+    if (this.isAdmin) {
+      return [
+        { value: 'PRINCIPAL', label: 'Principal' },
+        { value: 'TEACHER', label: 'Teacher' },
+        { value: 'STAFF', label: 'Staff' },
+        { value: 'STUDENT', label: 'Student' }
+      ];
+    }
+    if (this.isSupervisor) {
+      return [
+        { value: 'TEACHER', label: 'Teacher' },
+        { value: 'STAFF', label: 'Staff' },
+        { value: 'STUDENT', label: 'Student' },
+        { value: 'ME', label: 'Myself' }
+      ];
+    }
+    if (this.isTeacher) {
+      return [
+        { value: 'STUDENT', label: 'Student' },
+        { value: 'ME', label: 'Myself' }
+      ];
+    }
+    return [];
+  }
+  get leaveTargetOptions(): SchoolAccount[] {
+    if (this.leaveTargetType === 'ME') return this.user ? [this.user] : [];
+    if (this.leaveTargetType === 'PRINCIPAL') {
+      return this.auth.getEmployeeDirectory().filter(employee => employee.roles.includes('ADMIN'));
+    }
+    if (this.leaveTargetType === 'TEACHER') {
+      return this.auth.getEmployeeDirectory()
+        .filter(employee => employee.roles.includes('TEACHER'));
+    }
+    if (this.leaveTargetType === 'STAFF') {
+      return this.auth.getEmployeeDirectory()
+        .filter(employee => employee.roles.includes('STAFF'));
+    }
+    const activeStudentIds = new Set(
+      this.auth.getStudentsForCurrentUser()
+        .filter(student => student.status === 'Active')
+        .map(student => student.id)
+    );
+    return this.auth.getStudentDirectory().filter(student => activeStudentIds.has(student.id));
+  }
+  get filteredLeaveTargetOptions(): SchoolAccount[] {
+    const query = this.leaveTargetSearch.trim().toLowerCase();
+    if (!query) return this.leaveTargetOptions;
+    return this.leaveTargetOptions.filter(target =>
+      `${target.name} ${target.mobile} ${target.email}`.toLowerCase().includes(query)
+    );
+  }
+  get selectedLeaveTarget(): SchoolAccount | undefined {
+    if (this.leaveTargetTypes.length) {
+      return this.leaveTargetOptions.find(target => target.id === this.leaveTargetId);
+    }
+    if (this.isParent) {
+      return this.auth.getStudentDirectory().find(target => target.id === this.selectedStudentId);
+    }
+    return this.user ?? undefined;
+  }
   get selectedStudentLeaves(): Array<Record<string, string>> {
     const studentId = this.selectedStudent?.id;
     return this.leaves.filter(leave => leave['studentId'] === studentId);
@@ -55,13 +134,28 @@ export class Records {
     this.activeStudentTab = tab;
   }
 
+  onLeaveTargetTypeChanged(): void {
+    this.leaveTargetSearch = '';
+    this.leaveTargetId = this.leaveTargetType === 'ME' || this.leaveTargetType === 'PRINCIPAL'
+      ? this.user?.id ?? ''
+      : '';
+  }
+
   submitLeave(): void {
-    const student = this.isParent ? this.selectedStudentId : this.user?.id ?? this.selectedStudentId;
-    if (!student || !this.startDate || !this.endDate || !this.reason.trim() || this.endDate < this.startDate) {
-      this.feedback = 'Select a student, valid dates, and a reason before submitting.';
+    const target = this.selectedLeaveTarget;
+    const targetRole = this.leaveTargetRole(target);
+    if (!target || !targetRole || !this.startDate || !this.endDate || !this.reason.trim() || this.endDate < this.startDate) {
+      this.feedback = 'Choose a person, valid dates, and a reason before submitting.';
       return;
     }
-    this.auth.submitLeave(student, this.startDate, this.endDate, this.reason.trim());
+    this.auth.submitLeave(
+      target,
+      targetRole,
+      this.leaveTargetTypes.length ? this.leaveTargetType : this.isParent ? 'STUDENT' : 'ME',
+      this.startDate,
+      this.endDate,
+      this.reason.trim()
+    );
     this.reason = '';
     this.feedback = 'Leave application submitted for review.';
   }
@@ -85,9 +179,14 @@ export class Records {
     return this.students.find(student => student.id === id)?.name ?? this.user?.name ?? id;
   }
 
-  canViewLeave(leave: Record<string, string>): boolean {
-    return this.isAdmin
-      || leave['submittedBy'] === this.user?.id
-      || (this.isParent && this.students.some(student => student.id === leave['studentId']));
+  private leaveTargetRole(target: SchoolAccount | undefined): SchoolRole | undefined {
+    if (!target) return undefined;
+    if (this.leaveTargetType === 'PRINCIPAL') return 'ADMIN';
+    if (this.leaveTargetType === 'TEACHER' || this.leaveTargetType === 'STAFF' || this.leaveTargetType === 'STUDENT') {
+      return this.leaveTargetType;
+    }
+    return target.roles.find(role =>
+      role === 'ADMIN' || role === 'SUPERVISOR' || role === 'CLASS_INCHARGE' || role === 'TEACHER' || role === 'STAFF' || role === 'STUDENT'
+    );
   }
 }

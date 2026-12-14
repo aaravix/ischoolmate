@@ -1,2 +1,0 @@
-import './polyfills.server.mjs';
-import{a}from"./chunk-26WMADGD.mjs";import"./chunk-TM6QX3OQ.mjs";import"./chunk-GSKEH33Q.mjs";import"./chunk-SHPK566G.mjs";import{Aa as n,Ua as t}from"./chunk-22FSNOHD.mjs";import"./chunk-TWD63J35.mjs";var i=class s{static \u0275fac=function(e){return new(e||s)};static \u0275cmp=n({type:s,selectors:[["app-assignments-page"]],decls:1,vars:0,template:function(e,m){e&1&&t(0,"app-records")},dependencies:[a],encapsulation:2})};export{i as AssignmentsPage};

@@ -35,6 +35,47 @@ describe('AuthService', () => {
     ]);
   });
 
+  it('scopes leave records by role and selected applicant', () => {
+    expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.registerUser({
+      name: 'Leave Test Staff',
+      email: 'leave.staff@ischoolmate.test',
+      mobile: '9000000014',
+      role: 'STAFF',
+      password: 'Staff@123'
+    })).toBe('success');
+
+    const student = auth.getStudentDirectory().find(account => account.id === 'aarav')!;
+    const supervisor = auth.getEmployeeDirectory().find(account => account.id === 'supervisor')!;
+    const teacher = auth.getEmployeeDirectory().find(account => account.id === 'incharge')!;
+    const staff = auth.getEmployeeDirectory().find(account => account.email === 'leave.staff@ischoolmate.test')!;
+    const principal = auth.getEmployeeDirectory().find(account => account.id === 'admin')!;
+    const date = '2026-12-15';
+    auth.submitLeave(student, 'STUDENT', 'STUDENT', date, date, 'Student leave');
+    auth.submitLeave(teacher, 'TEACHER', 'TEACHER', date, date, 'Teacher leave');
+    auth.submitLeave(staff, 'STAFF', 'STAFF', date, date, 'Staff leave');
+    auth.submitLeave(supervisor, 'SUPERVISOR', 'ME', date, date, 'Supervisor leave');
+    auth.submitLeave(principal, 'ADMIN', 'PRINCIPAL', date, date, 'Principal leave');
+    expect(auth.getLeaves()).toHaveLength(5);
+
+    auth.logout();
+    expect(auth.login('manish.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.getLeaves().map(leave => leave['targetId']).sort()).toEqual([
+      'aarav',
+      'incharge',
+      staff.id,
+      'supervisor'
+    ].sort());
+
+    auth.logout();
+    expect(auth.login('manju.kumari@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.getLeaves().map(leave => leave['targetId']).sort()).toEqual(['aarav', 'incharge']);
+
+    auth.logout();
+    expect(auth.login('leave.staff@ischoolmate.test', 'Staff@123')).toBe(true);
+    expect(auth.getLeaves().map(leave => leave['targetId'])).toEqual([staff.id]);
+  });
+
   it('persists a password change in the current browser profile', () => {
     expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
     expect(auth.changePassword('School@123', 'NewSchool@123')).toBe(true);

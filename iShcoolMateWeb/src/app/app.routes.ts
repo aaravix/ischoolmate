@@ -33,12 +33,6 @@ export const routes: Routes = [
           .then(m => m.AdminDashboard)
       },
       {
-        path: 'register',
-        canActivate: [adminGuard],
-        loadComponent: () => import('./dashboard/register/register')
-          .then(m => m.RegisterUser)
-      },
-      {
         path: 'students',
         loadComponent: () => import('./dashboard/student/student')
           .then(m => m.StudentsPage)
