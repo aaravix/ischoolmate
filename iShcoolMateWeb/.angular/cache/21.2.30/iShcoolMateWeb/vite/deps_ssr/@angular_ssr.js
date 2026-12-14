@@ -15,12 +15,12 @@ import {
   setAngularAppManifest,
   withAppShell,
   withRoutes
-} from "./chunk-SKOFOU7I.js";
+} from "./chunk-XML6A6L6.js";
+import "./chunk-TAIT63V2.js";
 import "./chunk-RZ7MS45W.js";
 import "./chunk-CLSBE3GU.js";
 import "./chunk-WFWSGO4N.js";
 import "./chunk-KQNI2B2I.js";
-import "./chunk-TAIT63V2.js";
 import "./chunk-S6STQDT5.js";
 export {
   AngularAppEngine,
