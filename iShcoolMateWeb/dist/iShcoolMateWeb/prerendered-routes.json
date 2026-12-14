@@ -1,0 +1,10 @@
+{
+  "routes": {
+    "/": {},
+    "/change-password": {},
+    "/dashboard": {},
+    "/forgot-password": {},
+    "/login": {},
+    "/register": {}
+  }
+}
