@@ -1,4 +1,4 @@
-@if (!auth.currentUser()) {
+@if (!isDashboardRoute) {
   <app-header></app-header>
 }
 
@@ -7,6 +7,6 @@
   <router-outlet></router-outlet>
 </main>
 
-@if (!auth.currentUser()) {
+@if (!isDashboardRoute) {
   <app-footer></app-footer>
 }
