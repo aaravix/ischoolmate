@@ -16,11 +16,13 @@ export class DashboardHome {
   readonly activeStudents = this.students.filter(student => student.status === 'Active');
   readonly pendingStudents = this.students.filter(student => student.status === 'Pending admission');
 
-  get isAdmin(): boolean { return this.auth.currentUser()?.roles.includes('ADMIN') ?? false; }
-  get isParent(): boolean { return this.auth.currentUser()?.roles.includes('PARENT') ?? false; }
-  get isStudent(): boolean { return this.auth.currentUser()?.roles.includes('STUDENT') ?? false; }
+  get isAdmin(): boolean { return this.auth.hasRoleAccess('ADMINISTRATOR'); }
+  get isParent(): boolean { return this.auth.hasRole('GUARDIAN'); }
+  get isStudent(): boolean { return this.auth.hasRole('STUDENT'); }
   get isTeacher(): boolean {
-    const roles = this.auth.currentUser()?.roles ?? [];
-    return roles.includes('TEACHER') || roles.includes('SUPERVISOR') || roles.includes('CLASS_INCHARGE');
+    return this.auth.hasRole('TEACHER')
+      || this.auth.hasRole('CLASS_INCHARGE')
+      || this.auth.hasRole('SCHOOL_SUPERVISOR')
+      || this.auth.hasRole('ACADEMIC_SUPERVISOR');
   }
 }

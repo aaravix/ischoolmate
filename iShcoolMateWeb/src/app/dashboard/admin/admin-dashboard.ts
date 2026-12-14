@@ -19,7 +19,9 @@ export class AdminDashboard {
   }
 
   updateAdmission(student: SchoolStudent, approved: boolean): void {
-    this.auth.updateAdmission(student.id, approved ? 'Active' : 'Pending admission');
-    this.message = `${student.name} admission marked ${approved ? 'approved' : 'pending'}.`;
+    const updated = this.auth.updateAdmission(student.id, approved ? 'Active' : 'Pending admission');
+    this.message = updated
+      ? `${student.name} admission marked ${approved ? 'approved' : 'pending'}.`
+      : 'Your role is not permitted to update admission status.';
   }
 }

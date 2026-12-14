@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { AuthService } from './auth.service';
+import { canAssignSchoolRole, hasRoleAccess, normalizeSchoolRole } from './role-access';
 
 describe('AuthService', () => {
   let auth: AuthService;
@@ -12,9 +13,39 @@ describe('AuthService', () => {
     auth = TestBed.inject(AuthService);
   });
 
+  it('applies the ordered role inheritance and keeps legacy role mappings', () => {
+    expect(hasRoleAccess(['PRINCIPAL'], 'TEACHER')).toBe(true);
+    expect(hasRoleAccess(['PRINCIPAL'], 'SCHOOL_ADMIN')).toBe(false);
+    expect(hasRoleAccess(['SCHOOL_ADMIN'], 'PRINCIPAL')).toBe(true);
+    expect(hasRoleAccess(['ACCOUNTANT'], 'STUDENT')).toBe(true);
+    expect(hasRoleAccess(['STUDENT'], 'ACCOUNTANT')).toBe(false);
+    expect(normalizeSchoolRole('ADMIN')).toBe('SCHOOL_ADMIN');
+    expect(normalizeSchoolRole('SUPERVISOR')).toBe('SCHOOL_SUPERVISOR');
+    expect(canAssignSchoolRole(['SCHOOL_ADMIN'], 'PRINCIPAL')).toBe(true);
+    expect(canAssignSchoolRole(['SCHOOL_ADMIN'], 'SCHOOL_ADMIN')).toBe(false);
+    expect(canAssignSchoolRole(['ACCOUNTANT'], 'STUDENT')).toBe(true);
+    expect(canAssignSchoolRole(['ACCOUNTANT'], 'TEACHER')).toBe(false);
+    expect(canAssignSchoolRole(['SUPER_ADMIN'], 'SUPER_ADMIN')).toBe(true);
+  });
+
+  it('normalizes roles from accounts saved before the hierarchy update', () => {
+    localStorage.setItem('ischoolmate.accounts.v1', JSON.stringify([{
+      id: 'legacy-admin',
+      name: 'Legacy Admin',
+      email: 'legacy.admin@ischoolmate.test',
+      mobile: '9000000017',
+      roles: ['ADMIN']
+    }]));
+    localStorage.setItem('ischoolmate.passwords.v1', JSON.stringify({ 'legacy-admin': 'Legacy@123' }));
+
+    expect(auth.login('legacy.admin@ischoolmate.test', 'Legacy@123')).toBe(true);
+    expect(auth.currentUser()?.roles).toEqual(['SCHOOL_ADMIN']);
+  });
+
   it('authenticates with email and password or mobile and a one-time code', () => {
     expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
-    expect(auth.currentUser()?.roles).toContain('ADMIN');
+    expect(auth.currentUser()?.roles).toContain('SUPER_ADMIN');
+    expect(auth.hasRoleAccess('ADMINISTRATOR')).toBe(true);
 
     auth.logout();
     expect(auth.login('9000000005', 'School@123')).toBe(false);
@@ -56,7 +87,9 @@ describe('AuthService', () => {
     auth.submitLeave(staff, 'STAFF', 'STAFF', date, date, 'Staff leave');
     auth.submitLeave(supervisor, 'SUPERVISOR', 'ME', date, date, 'Supervisor leave');
     auth.submitLeave(principal, 'ADMIN', 'PRINCIPAL', date, date, 'Principal leave');
-    expect(auth.getLeaves()).toHaveLength(5);
+    const allLeaves = auth.getLeaves();
+    expect(allLeaves).toHaveLength(5);
+    const principalLeaveId = allLeaves.find(leave => leave['targetId'] === 'admin')!['id'];
 
     auth.logout();
     expect(auth.login('manish.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
@@ -66,6 +99,9 @@ describe('AuthService', () => {
       staff.id,
       'supervisor'
     ].sort());
+    const visibleStudentLeave = auth.getLeaves().find(leave => leave['targetId'] === 'aarav')!;
+    expect(auth.updateLeave(visibleStudentLeave['id'], 'Approved')).toBe(true);
+    expect(auth.updateLeave(principalLeaveId, 'Approved')).toBe(false);
 
     auth.logout();
     expect(auth.login('manju.kumari@ischoolmate.test', 'School@123')).toBe(true);
@@ -73,7 +109,7 @@ describe('AuthService', () => {
 
     auth.logout();
     expect(auth.login('leave.staff@ischoolmate.test', 'Staff@123')).toBe(true);
-    expect(auth.getLeaves().map(leave => leave['targetId'])).toEqual([staff.id]);
+    expect(auth.getLeaves().map(leave => leave['targetId']).sort()).toEqual([staff.id, 'aarav'].sort());
   });
 
   it('persists a password change in the current browser profile', () => {
@@ -120,7 +156,7 @@ describe('AuthService', () => {
       name: 'New Teacher',
       email: 'new.teacher@ischoolmate.test',
       mobile: '9000000012',
-      role: 'TEACHER',
+      roles: ['TEACHER', 'CLASS_INCHARGE'],
       password: 'Teacher@123'
     })).toBe('success');
     expect(auth.registerUser({
@@ -132,12 +168,24 @@ describe('AuthService', () => {
     })).toBe('duplicate');
     expect(auth.getStudentsForCurrentUser().some(student => student.name === 'New Student')).toBe(true);
     expect(auth.getEmployeeDirectory().some(employee => employee.name === 'New Teacher')).toBe(true);
+    expect(auth.getEmployeeDirectory().find(employee => employee.name === 'New Teacher')?.roles)
+      .toEqual(['TEACHER', 'CLASS_INCHARGE']);
+    expect(auth.registerUser({
+      name: 'New Accountant',
+      email: 'new.accountant@ischoolmate.test',
+      mobile: '9000000015',
+      role: 'ACCOUNTANT',
+      password: 'Accountant@123'
+    })).toBe('success');
+    auth.logout();
+    expect(auth.login('new.accountant@ischoolmate.test', 'Accountant@123')).toBe(true);
+    expect(auth.getStudentsForCurrentUser()).toHaveLength(8);
     auth.logout();
     expect(auth.login('parent@ischoolmate.test', 'School@123')).toBe(true);
     expect(auth.getStudentsForCurrentUser().some(student => student.name === 'New Student')).toBe(false);
   });
 
-  it('lets administrators record and update employee attendance only once per day', () => {
+  it('lets supervisors and higher roles record and update employee attendance only once per day', () => {
     expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
     expect(auth.markEmployeeAttendance('supervisor', 'Present')).toBe(true);
     expect(auth.markEmployeeAttendance('supervisor', 'Absent')).toBe(true);
@@ -146,6 +194,23 @@ describe('AuthService', () => {
 
     auth.logout();
     expect(auth.login('manish.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
-    expect(auth.markEmployeeAttendance('incharge', 'Present')).toBe(false);
+    expect(auth.markEmployeeAttendance('incharge', 'Present')).toBe(true);
+
+    auth.logout();
+    expect(auth.login('manju.kumari@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.markEmployeeAttendance('supervisor', 'Present')).toBe(false);
+    expect(auth.resetPassword('sanjit.kushwaha@ischoolmate.test', 'NewAdmin@123')).toBe(false);
+  });
+
+  it('rejects account creation and password resets without management access', () => {
+    expect(auth.login('aarav.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.registerUser({
+      name: 'Unauthorized User',
+      email: 'unauthorized@ischoolmate.test',
+      mobile: '9000000016',
+      role: 'TEACHER',
+      password: 'Teacher@123'
+    })).toBe('unauthorized');
+    expect(auth.resetPassword('parent@ischoolmate.test', 'NewPassword@123')).toBe(false);
   });
 });

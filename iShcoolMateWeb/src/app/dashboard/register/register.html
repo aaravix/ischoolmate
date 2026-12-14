@@ -4,7 +4,7 @@
       <div class="text-6xl mb-6" aria-hidden="true">🎓</div>
       <p class="text-sm font-bold uppercase tracking-[0.18em] text-sky-100">Administration</p>
       <h2 class="mt-3 text-3xl font-bold leading-tight md:text-4xl">Create a school account</h2>
-      <p class="mt-5 leading-relaxed text-sky-50">Register a student, teacher, or staff member from the school dashboard.</p>
+      <p class="mt-5 leading-relaxed text-sky-50">Create an account and assign a role allowed by your access level.</p>
       <div class="mt-8 space-y-4 text-sm">
         <p>✓ Accounts are added to the school directory</p>
         <p>✓ Students appear in student records</p>
@@ -19,12 +19,15 @@
 
       <form class="register-form" (ngSubmit)="register()" #registerForm="ngForm" novalidate>
         <div class="register-field">
-          <label for="accountType">Account type</label>
-          <select id="accountType" name="accountType" [(ngModel)]="accountType" required>
-            <option value="STUDENT">Student</option>
-            <option value="TEACHER">Teacher</option>
-            <option value="STAFF">Staff</option>
-          </select>
+          <label>Assigned role(s)</label>
+          <div class="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2" role="group" aria-label="Account roles">
+            @for (item of availableRoles; track item.role) {
+              <label class="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+                <input type="checkbox" [ngModel]="accountRoles.includes(item.role)" (ngModelChange)="toggleRole(item.role, $event)" [ngModelOptions]="{standalone: true}">
+                <span><strong>{{ item.label }}</strong><small class="block text-xs text-slate-500">{{ item.category }}</small></span>
+              </label>
+            }
+          </div>
         </div>
 
         <div class="register-field">
@@ -43,7 +46,7 @@
           </div>
         </div>
 
-        @if (accountType === 'STUDENT') {
+        @if (accountRoles.includes('STUDENT')) {
           <div class="register-grid">
             <div class="register-field">
               <label for="className">Class (optional)</label>
@@ -73,7 +76,7 @@
           <p role="status" class="register-feedback" [class.feedback-success]="success" [class.feedback-error]="!success">{{ feedback }}</p>
         }
 
-        <button type="submit" [disabled]="registerForm.invalid || !isValidEmail() || !isValidMobile() || !isStrongPassword || !passwordsMatch()" class="register-submit">
+        <button type="submit" [disabled]="registerForm.invalid || !accountRoles.length || !isValidEmail() || !isValidMobile() || !isStrongPassword || !passwordsMatch()" class="register-submit">
           Create account
         </button>
       </form>

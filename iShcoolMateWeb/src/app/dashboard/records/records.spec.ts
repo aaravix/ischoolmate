@@ -26,7 +26,8 @@ describe('Records leave applicant search', () => {
       'PRINCIPAL',
       'TEACHER',
       'STAFF',
-      'STUDENT'
+      'STUDENT',
+      'ME'
     ]);
 
     records.leaveTargetType = 'TEACHER';

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { AuthService } from '../auth/auth.service';
+import { AuthService, CanonicalSchoolRole, SCHOOL_ROLE_CATALOG } from '../auth/auth.service';
 
 @Component({
   selector: 'app-register-user',
@@ -16,13 +16,24 @@ export class RegisterUser {
   fullName = '';
   email = '';
   mobileNumber = '';
-  accountType: 'STUDENT' | 'TEACHER' | 'STAFF' = 'STUDENT';
+  accountRoles: CanonicalSchoolRole[] = ['STUDENT'];
   className = '';
   section = '';
   password = '';
   confirmPassword = '';
   feedback = '';
   success = false;
+
+  get availableRoles() {
+    const assignable = new Set(this.auth.getAssignableRoles());
+    return SCHOOL_ROLE_CATALOG.filter(item => assignable.has(item.role));
+  }
+
+  toggleRole(role: CanonicalSchoolRole, selected: boolean): void {
+    this.accountRoles = selected
+      ? [...new Set([...this.accountRoles, role])]
+      : this.accountRoles.filter(currentRole => currentRole !== role);
+  }
 
   isValidEmail(): boolean {
     return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(this.email.trim());
@@ -46,7 +57,7 @@ export class RegisterUser {
       name: this.fullName,
       email: this.email,
       mobile: this.mobileNumber,
-      role: this.accountType,
+      roles: this.accountRoles,
       password: this.password,
       className: this.className,
       section: this.section
@@ -56,12 +67,20 @@ export class RegisterUser {
       this.feedback = 'An account already uses that email address or mobile number.';
       return;
     }
+    if (result === 'unauthorized') {
+      this.feedback = 'Your role is not permitted to create an account with this role.';
+      return;
+    }
 
     this.success = true;
-    this.feedback = `${this.accountType.toLowerCase()} account created. They can now sign in with email and password or mobile and the local OTP.`;
+    const assignedRoles = this.accountRoles.map(role =>
+      SCHOOL_ROLE_CATALOG.find(item => item.role === role)?.label ?? role
+    ).join(', ');
+    this.feedback = `${assignedRoles} account created. They can now sign in with email and password or mobile and the local OTP.`;
     this.fullName = '';
     this.email = '';
     this.mobileNumber = '';
+    this.accountRoles = ['STUDENT'];
     this.className = '';
     this.section = '';
     this.password = '';

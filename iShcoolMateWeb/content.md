@@ -109,13 +109,12 @@ Fields:
 - Salary Details (restricted to authorized users)
 - Documents and Certificates
 
-Roles should include:
-- Admin
-- Staff
-- Teacher
-- Supervisor
-- Class Incharge
-- Parent
+Assigned roles should follow the ordered hierarchy in Section 3:
+- Super Admin, School Admin
+- Principal, Vice Principal, Administrator
+- Academic Supervisor, School Supervisor, Class In-charge, Teacher
+- Accountant
+- Guardian
 - Student
 
 An authorized Admin can assign or modify roles and permissions.
@@ -131,13 +130,7 @@ Only authorized Admin or authorized Staff should be allowed to register/admit st
 ## A. Login
 
 Create a common secure login system for:
-- Admin
-- Staff
-- Teacher
-- Supervisor
-- Class Incharge
-- Student
-- Parent
+- All roles listed in Section 3, with role-based access inherited from the hierarchy.
 
 Implement role-based dashboard redirection after login.
 
@@ -157,14 +150,7 @@ Do not reveal whether an account exists through error messages.
 
 Create a Change Password component accessible after login.
 
-All user roles must be able to change their password:
-- Student
-- Parent
-- Teacher
-- Staff
-- Supervisor
-- Class Incharge
-- Admin
+All user roles listed in Section 3 must be able to change their password.
 
 Fields:
 - Current Password
@@ -179,36 +165,30 @@ Allow authorized Admins to initiate password resets for users without exposing e
 
 # 3. Role-Based Access Control & Hierarchy
 
-Implement a flexible permission system.
+Use the following ordered role hierarchy. Level 1 is the highest accountability, and each higher role inherits the application capabilities of roles below it; users with multiple roles receive the union of those capabilities.
 
-The hierarchy should work as follows:
+1. **System Administration**
+   - Super Admin
+   - School Admin
+2. **School Management**
+   - Principal
+   - Vice Principal
+   - Administrator
+3. **Academic Staff**
+   - Academic Supervisor
+   - School Supervisor
+   - Class In-charge
+   - Teacher
+4. **Administrative & Support Staff**
+   - Accountant
+5. **Parents / Guardians**
+   - Guardian
+6. **Students**
+   - Student
 
-Admin
-  ├── Supervisor
-  │     ├── Class Incharge
-  │     │      ├── Teachers
-  │     │      └── Students / Parents
-  │     └── Teachers
-  ├── Staff
-  ├── Students
-  └── Parents
+Super Admin has all available application access. School Admin and school-management roles can use management workflows; academic roles receive the capabilities of roles below them. Guardians remain limited to linked active children, and students remain limited to their own records. The account form supports assigning multiple roles, and assignable roles are limited to the signed-in user's authority. Legacy Admin, Supervisor, Staff, and Parent records are mapped respectively to School Admin, School Supervisor, Accountant, and Guardian when read.
 
-Important:
-- Admin has complete access.
-- Admin can assign Supervisor responsibilities to teachers or staff.
-- Admin can assign Class Incharge responsibilities to teachers or staff.
-- A teacher can be a Supervisor.
-- A teacher can also be a Class Incharge.
-- A user may have multiple responsibilities if authorized.
-- One Supervisor can supervise multiple teachers.
-- One Class Incharge can manage multiple classes if authorized.
-- A teacher can teach multiple subjects.
-- A teacher can teach in multiple classes.
-- A teacher can have multiple responsibilities simultaneously.
-
-Do not make roles mutually exclusive. Use role assignments and permission mapping so one employee can perform multiple functions.
-
-Every action must be validated on the backend, not just hidden in the frontend.
+The current app has no finance/accounting module, so Accountant accounts inherit only the lower-level features currently implemented; no fee-management capability is implied. Role checks in this Angular application are client-side only. Enforce every permission and record scope in a server-side API before production use.
 
 ---
 
@@ -1120,7 +1100,7 @@ If any requirement is unclear, make a sensible architectural decision and docume
 
 **Final Goal:**
 
-Build a complete, secure, scalable, multi-role School Management System where Admin can manage the entire school, authorized Staff can handle admissions and assigned administrative work, Supervisors can manage teachers, Class Incharges can manage their assigned classes, Teachers can manage their subjects and students, Students can access academic resources, and Parents can monitor their children's academic progress, attendance, fees, transport, and school activities.
+Build a complete, secure, scalable, multi-role School Management System using the six ordered role categories in Section 3. Higher roles inherit capabilities from lower roles, with Guardian access scoped to linked children and Student access scoped to the signed-in student.
 
 The final application must be fully functional, database-connected, permission-controlled, responsive, and production-ready.
 
@@ -1128,23 +1108,24 @@ The final application must be fully functional, database-connected, permission-c
 
 # Local Access Credentials
 
-Sign in using the listed email and shared password, or request a one-time code using the listed mobile number. Supervisor and class-incharge responsibilities are assigned to teachers; the corresponding accounts retain the Teacher role as well.
+Sign in using the listed email and shared password, or request a one-time code using the listed mobile number. School Supervisor and Class In-charge responsibilities are assigned alongside Teacher roles where applicable.
 
 | Account | Role(s) | Email | Mobile |
 |---|---|---|---|
-| Sanjit Kushwaha | Admin | `sanjit.kushwaha@ischoolmate.test` | `9000000001` |
-| Manish Kushwaha | Supervisor, Teacher | `manish.kushwaha@ischoolmate.test` | `9000000002` |
-| Manju Kumari | Class Incharge, Teacher | `manju.kumari@ischoolmate.test` | `9000000003` |
+| Sanjit Kushwaha | Super Admin, School Admin, Principal | `sanjit.kushwaha@ischoolmate.test` | `9000000001` |
+| Manish Kushwaha | School Supervisor, Teacher | `manish.kushwaha@ischoolmate.test` | `9000000002` |
+| Manju Kumari | Class In-charge, Teacher | `manju.kumari@ischoolmate.test` | `9000000003` |
 | Aarav Kushwaha | Student | `aarav.kushwaha@ischoolmate.test` | `9000000005` |
 | Aayan Kushwaha | Student | `aayan.kushwaha@ischoolmate.test` | `9000000006` |
 | Ayansh Kushwaha | Student | `ayansh.kushwaha@ischoolmate.test` | `9000000007` |
 | Vishal Kushwaha | Student | `vishal.kushwaha@ischoolmate.test` | `9000000008` |
 | Navya Kushwaha | Student | `navya.kushwaha@ischoolmate.test` | `9000000009` |
-| Kushwaha Family | Parent (linked to all five active students) | `parent@ischoolmate.test` | `9000000010` |
+| Kushwaha Family | Guardian (linked to all five active students) | `parent@ischoolmate.test` | `9000000010` |
 
 - Password for every account: `School@123`
 - Local mobile sign-in OTP: `123456`
 - Divyanshi Mourya and Sweta Mourya are pending admissions and do not have sign-in accounts until approved.
+- Other roles in the hierarchy can be assigned when authorized staff create accounts from the dashboard registration page; no invented staff identities are pre-seeded.
 
 The `.test` email domain and listed mobile numbers are reserved local identifiers. This Angular project has no authentication server or database: the accounts and school records are seeded in the client, while sign-in sessions, password changes, leave requests, notifications, and admission decisions are stored in the browser's local storage. The local OTP is accepted by the frontend only; no SMS is sent. Do not deploy these credentials or treat browser-side access checks as production security; connect a server-side authentication and school-data API before using real student information.
 

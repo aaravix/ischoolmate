@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, dashboardGuard } from '../auth/auth.guard';
+import { adminGuard, dashboardGuard, supervisorGuard } from '../auth/auth.guard';
 
 export const dashboardRoutes: Routes = [
   {
@@ -63,13 +63,13 @@ export const dashboardRoutes: Routes = [
       },
       {
         path: 'teachers',
-        canActivate: [adminGuard],
+        canActivate: [supervisorGuard],
         loadComponent: () => import('../teacher/teacher')
           .then(m => m.Teacher)
       },
       {
         path: 'staff',
-        canActivate: [adminGuard],
+        canActivate: [supervisorGuard],
         loadComponent: () => import('../staff/staff')
           .then(m => m.Staff)
       }

@@ -23,11 +23,12 @@ export class Records {
   private readonly router = inject(Router);
   readonly students = this.auth.getStudentsForCurrentUser();
   readonly user = this.auth.currentUser();
-  readonly isParent = this.user?.roles.includes('PARENT') ?? false;
-  readonly isStudent = this.user?.roles.includes('STUDENT') ?? false;
-  readonly isAdmin = this.user?.roles.includes('ADMIN') ?? false;
-  readonly isSupervisor = this.user?.roles.includes('SUPERVISOR') ?? false;
-  readonly isTeacher = this.user?.roles.includes('TEACHER') ?? false;
+  readonly isParent = this.auth.hasRole('GUARDIAN');
+  readonly isStudent = this.auth.hasRole('STUDENT');
+  readonly isAdmin = this.auth.hasRoleAccess('ADMINISTRATOR');
+  readonly isSupervisor = this.auth.hasRole('ACADEMIC_SUPERVISOR')
+    || this.auth.hasRole('SCHOOL_SUPERVISOR');
+  readonly isTeacher = this.auth.hasRole('TEACHER') || this.auth.hasRole('CLASS_INCHARGE');
   selectedStudentId = this.isStudent ? this.user?.id ?? '' : '';
   activeStudentTab: 'details' | 'attendance' | 'assignments' | 'leave' = 'details';
   leaveTargetType: LeaveTargetType = this.isAdmin
@@ -65,7 +66,8 @@ export class Records {
         { value: 'PRINCIPAL', label: 'Principal' },
         { value: 'TEACHER', label: 'Teacher' },
         { value: 'STAFF', label: 'Staff' },
-        { value: 'STUDENT', label: 'Student' }
+        { value: 'STUDENT', label: 'Student' },
+        { value: 'ME', label: 'Myself' }
       ];
     }
     if (this.isSupervisor) {
@@ -87,7 +89,7 @@ export class Records {
   get leaveTargetOptions(): SchoolAccount[] {
     if (this.leaveTargetType === 'ME') return this.user ? [this.user] : [];
     if (this.leaveTargetType === 'PRINCIPAL') {
-      return this.auth.getEmployeeDirectory().filter(employee => employee.roles.includes('ADMIN'));
+      return this.auth.getEmployeeDirectory().filter(employee => employee.roles.includes('PRINCIPAL'));
     }
     if (this.leaveTargetType === 'TEACHER') {
       return this.auth.getEmployeeDirectory()
@@ -95,7 +97,7 @@ export class Records {
     }
     if (this.leaveTargetType === 'STAFF') {
       return this.auth.getEmployeeDirectory()
-        .filter(employee => employee.roles.includes('STAFF'));
+        .filter(employee => employee.roles.includes('ACCOUNTANT'));
     }
     const activeStudentIds = new Set(
       this.auth.getStudentsForCurrentUser()
@@ -171,8 +173,10 @@ export class Records {
   }
 
   updateLeave(leave: Record<string, string>, approved: boolean): void {
-    this.auth.updateLeave(leave['id'] ?? '', approved ? 'Approved' : 'Rejected');
-    this.feedback = `Leave application ${approved ? 'approved' : 'rejected'}.`;
+    const updated = this.auth.updateLeave(leave['id'] ?? '', approved ? 'Approved' : 'Rejected');
+    this.feedback = updated
+      ? `Leave application ${approved ? 'approved' : 'rejected'}.`
+      : 'Your role is not permitted to update this leave application.';
   }
 
   studentName(id: string): string {
@@ -181,12 +185,11 @@ export class Records {
 
   private leaveTargetRole(target: SchoolAccount | undefined): SchoolRole | undefined {
     if (!target) return undefined;
-    if (this.leaveTargetType === 'PRINCIPAL') return 'ADMIN';
-    if (this.leaveTargetType === 'TEACHER' || this.leaveTargetType === 'STAFF' || this.leaveTargetType === 'STUDENT') {
+    if (this.leaveTargetType === 'PRINCIPAL') return 'PRINCIPAL';
+    if (this.leaveTargetType === 'STAFF') return 'ACCOUNTANT';
+    if (this.leaveTargetType === 'TEACHER' || this.leaveTargetType === 'STUDENT') {
       return this.leaveTargetType;
     }
-    return target.roles.find(role =>
-      role === 'ADMIN' || role === 'SUPERVISOR' || role === 'CLASS_INCHARGE' || role === 'TEACHER' || role === 'STAFF' || role === 'STUDENT'
-    );
+    return target.roles.find(role => role !== 'GUARDIAN' && role !== 'PARENT');
   }
 }

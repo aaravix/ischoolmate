@@ -1,14 +1,17 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
-export type SchoolRole =
-  | 'ADMIN'
-  | 'SUPERVISOR'
-  | 'CLASS_INCHARGE'
-  | 'TEACHER'
-  | 'STAFF'
-  | 'STUDENT'
-  | 'PARENT';
+import {
+  canAssignSchoolRole,
+  hasRoleAccess,
+  normalizeSchoolRole,
+  SCHOOL_ROLE_CATALOG,
+  type CanonicalSchoolRole,
+  type SchoolRole
+} from './role-access';
+
+export { getSchoolRoleLabel, SCHOOL_ROLE_CATALOG } from './role-access';
+export type { CanonicalSchoolRole, SchoolRole } from './role-access';
 
 export interface SchoolAccount {
   id: string;
@@ -76,15 +79,15 @@ const REGISTERED_STUDENTS_KEY = 'ischoolmate.students.v1';
 const EMPLOYEE_ATTENDANCE_KEY = 'ischoolmate.employee-attendance.v1';
 
 const ACCOUNTS: LoginAccount[] = [
-  { id: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['ADMIN'], password: INITIAL_PASSWORD },
-  { id: 'supervisor', name: 'Manish Kushwaha', email: 'manish.kushwaha@ischoolmate.test', mobile: '9000000002', roles: ['SUPERVISOR', 'TEACHER'], password: INITIAL_PASSWORD },
+  { id: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'], password: INITIAL_PASSWORD },
+  { id: 'supervisor', name: 'Manish Kushwaha', email: 'manish.kushwaha@ischoolmate.test', mobile: '9000000002', roles: ['SCHOOL_SUPERVISOR', 'TEACHER'], password: INITIAL_PASSWORD },
   { id: 'incharge', name: 'Manju Kumari', email: 'manju.kumari@ischoolmate.test', mobile: '9000000003', roles: ['CLASS_INCHARGE', 'TEACHER'], password: INITIAL_PASSWORD },
   { id: 'aarav', name: 'Aarav Kushwaha', email: 'aarav.kushwaha@ischoolmate.test', mobile: '9000000005', roles: ['STUDENT'], password: INITIAL_PASSWORD },
   { id: 'aayan', name: 'Aayan Kushwaha', email: 'aayan.kushwaha@ischoolmate.test', mobile: '9000000006', roles: ['STUDENT'], password: INITIAL_PASSWORD },
   { id: 'ayansh', name: 'Ayansh Kushwaha', email: 'ayansh.kushwaha@ischoolmate.test', mobile: '9000000007', roles: ['STUDENT'], password: INITIAL_PASSWORD },
   { id: 'vishal', name: 'Vishal Kushwaha', email: 'vishal.kushwaha@ischoolmate.test', mobile: '9000000008', roles: ['STUDENT'], password: INITIAL_PASSWORD },
   { id: 'navya', name: 'Navya Kushwaha', email: 'navya.kushwaha@ischoolmate.test', mobile: '9000000009', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'parent', name: 'Kushwaha Family', email: 'parent@ischoolmate.test', mobile: '9000000010', roles: ['PARENT'], password: INITIAL_PASSWORD }
+  { id: 'parent', name: 'Kushwaha Family', email: 'parent@ischoolmate.test', mobile: '9000000010', roles: ['GUARDIAN'], password: INITIAL_PASSWORD }
 ];
 
 export const SCHOOL_STUDENTS: SchoolStudent[] = [
@@ -145,6 +148,23 @@ export class AuthService {
     }
   }
 
+  hasRole(role: SchoolRole): boolean {
+    return this.currentUser()?.roles.some(userRole =>
+      normalizeSchoolRole(userRole) === normalizeSchoolRole(role)
+    ) ?? false;
+  }
+
+  hasRoleAccess(requiredRole: SchoolRole): boolean {
+    return hasRoleAccess(this.currentUser()?.roles ?? [], requiredRole);
+  }
+
+  getAssignableRoles(): CanonicalSchoolRole[] {
+    const roles = this.currentUser()?.roles ?? [];
+    return SCHOOL_ROLE_CATALOG
+      .map(item => item.role)
+      .filter(role => canAssignSchoolRole(roles, role));
+  }
+
   getStudentsForCurrentUser(): SchoolStudent[] {
     const user = this.currentUser();
     if (!user) return [];
@@ -154,10 +174,10 @@ export class AuthService {
       ...student,
       status: statuses[student.id] ?? student.status
     }));
-    if (user.roles.includes('ADMIN') || user.roles.includes('SUPERVISOR') || user.roles.includes('CLASS_INCHARGE') || user.roles.includes('TEACHER')) {
+    if (hasRoleAccess(user.roles, 'ACCOUNTANT')) {
       return students;
     }
-    if (user.roles.includes('PARENT')) {
+    if (user.roles.some(role => normalizeSchoolRole(role) === 'GUARDIAN')) {
       return students.filter(student =>
         student.status === 'Active'
         && (student.parentEmail === user.email || student.parentMobile === user.mobile)
@@ -168,9 +188,10 @@ export class AuthService {
 
   getEmployeeDirectory(): SchoolEmployee[] {
     return this.getLoginAccounts()
-      .filter(account => account.roles.some(role =>
-        role === 'ADMIN' || role === 'SUPERVISOR' || role === 'CLASS_INCHARGE' || role === 'TEACHER' || role === 'STAFF'
-      ))
+      .filter(account => account.roles.some(role => {
+        const canonicalRole = normalizeSchoolRole(role);
+        return canonicalRole !== 'STUDENT' && canonicalRole !== 'GUARDIAN';
+      }))
       .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
   }
 
@@ -187,8 +208,14 @@ export class AuthService {
   }
 
   markEmployeeAttendance(employeeId: string, status: EmployeeAttendance['status']): boolean {
-    if (!this.currentUser()?.roles.includes('ADMIN')) return false;
-    if (!this.getEmployeeDirectory().some(employee => employee.id === employeeId)) return false;
+    const actingRoles = this.currentUser()?.roles ?? [];
+    if (!hasRoleAccess(actingRoles, 'SCHOOL_SUPERVISOR')) return false;
+    const employee = this.getEmployeeDirectory().find(account => account.id === employeeId);
+    if (!employee || !employee.roles.every(role =>
+      canAssignSchoolRole(actingRoles, normalizeSchoolRole(role))
+    )) {
+      return false;
+    }
 
     const now = new Date();
     const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -207,11 +234,21 @@ export class AuthService {
     name: string;
     email: string;
     mobile: string;
-    role: 'STUDENT' | 'TEACHER' | 'STAFF';
+    roles?: SchoolRole[];
+    role?: SchoolRole;
     password: string;
     className?: string;
     section?: string;
-  }): 'success' | 'duplicate' {
+  }): 'success' | 'duplicate' | 'unauthorized' {
+    if (!this.hasRoleAccess('ADMINISTRATOR')) return 'unauthorized';
+    const requestedRoles = input.roles?.length ? input.roles : input.role ? [input.role] : [];
+    const normalizedRoles = [...new Set(requestedRoles.map(normalizeSchoolRole))];
+    if (!normalizedRoles.length || normalizedRoles.some(role =>
+      !canAssignSchoolRole(this.currentUser()?.roles ?? [], role)
+    )) {
+      return 'unauthorized';
+    }
+
     const email = input.email.trim().toLowerCase();
     const mobile = input.mobile.trim();
     if (this.getLoginAccounts().some(account =>
@@ -226,7 +263,7 @@ export class AuthService {
       name: input.name.trim(),
       email,
       mobile,
-      roles: [input.role]
+      roles: normalizedRoles
     };
     const accounts = this.readJson<SchoolAccount[]>(ACCOUNTS_KEY) ?? [];
     accounts.push(account);
@@ -236,7 +273,7 @@ export class AuthService {
     passwords[id] = input.password;
     this.writeJson(PASSWORDS_KEY, passwords);
 
-    if (input.role === 'STUDENT') {
+    if (normalizedRoles.includes('STUDENT')) {
       const students = this.readJson<SchoolStudent[]>(REGISTERED_STUDENTS_KEY) ?? [];
       students.push({
         id,
@@ -259,10 +296,13 @@ export class AuthService {
     return 'success';
   }
 
-  updateAdmission(studentId: string, status: 'Active' | 'Pending admission'): void {
+  updateAdmission(studentId: string, status: 'Active' | 'Pending admission'): boolean {
+    if (!this.hasRoleAccess('ADMINISTRATOR')) return false;
+    if (!this.getStudentsForCurrentUser().some(student => student.id === studentId)) return false;
     const statuses = this.readJson<Record<string, SchoolStudent['status']>>(ADMISSIONS_KEY) ?? {};
     statuses[studentId] = status;
     this.writeJson(ADMISSIONS_KEY, statuses);
+    return true;
   }
 
   getNotifications(): SchoolNotification[] {
@@ -308,26 +348,40 @@ export class AuthService {
   getLeaves(): Array<Record<string, string>> {
     const user = this.currentUser();
     const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
-    if (user?.roles.includes('ADMIN')) return entries;
-    if (user?.roles.includes('PARENT')) {
-      const childIds = new Set(this.getStudentsForCurrentUser().map(student => student.id));
-      return entries.filter(entry => childIds.has(entry['targetId'] ?? entry['studentId'] ?? ''));
-    }
+    if (!user) return [];
+    if (hasRoleAccess(user.roles, 'ADMINISTRATOR')) return entries;
     return entries.filter(entry => {
       const targetId = entry['targetId'] ?? entry['studentId'] ?? '';
       const ownRequest = entry['submittedBy'] === user?.id || targetId === user?.id;
       const targetRole = this.getLeaveTargetRole(entry);
-      if (user?.roles.includes('SUPERVISOR')) {
-        return ownRequest || targetRole === 'STUDENT' || targetRole === 'TEACHER' || targetRole === 'STAFF';
+      if (hasRoleAccess(user.roles, 'SCHOOL_SUPERVISOR')) {
+        return ownRequest || targetRole === 'STUDENT' || targetRole === 'TEACHER' || targetRole === 'ACCOUNTANT';
       }
-      if (user?.roles.includes('TEACHER')) return ownRequest || targetRole === 'STUDENT';
+      if (hasRoleAccess(user.roles, 'ACCOUNTANT')) return ownRequest || targetRole === 'STUDENT';
+      if (user.roles.some(role => normalizeSchoolRole(role) === 'GUARDIAN')) {
+        const childIds = new Set(this.getStudentsForCurrentUser().map(student => student.id));
+        return childIds.has(entry['targetId'] ?? entry['studentId'] ?? '');
+      }
       return ownRequest;
     });
   }
 
-  updateLeave(id: string, status: 'Approved' | 'Rejected'): void {
+  updateLeave(id: string, status: 'Approved' | 'Rejected'): boolean {
     const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
+    const leave = entries.find(entry => entry['id'] === id);
+    if (!leave || !this.canUpdateLeave(leave)) return false;
     this.writeJson(LEAVES_KEY, entries.map(entry => entry['id'] === id ? { ...entry, status } : entry));
+    return true;
+  }
+
+  canUpdateLeave(leave: Record<string, string>): boolean {
+    const user = this.currentUser();
+    const targetId = leave['targetId'] ?? leave['studentId'] ?? '';
+    return !!user
+      && hasRoleAccess(user.roles, 'SCHOOL_SUPERVISOR')
+      && leave['submittedBy'] !== user.id
+      && targetId !== user.id
+      && this.getLeaves().some(entry => entry['id'] === leave['id']);
   }
 
   sendMessage(recipient: string, message: string): void {
@@ -357,9 +411,15 @@ export class AuthService {
   }
 
   resetPassword(identifier: string, nextPassword: string): boolean {
+    const managerRoles = this.currentUser()?.roles ?? [];
+    if (!hasRoleAccess(managerRoles, 'ADMINISTRATOR')) return false;
     const value = identifier.trim().toLowerCase();
     const account = this.getLoginAccounts().find(item => item.email.toLowerCase() === value || item.mobile === value);
-    if (!account) return false;
+    if (!account || !account.roles.every(role =>
+      canAssignSchoolRole(managerRoles, normalizeSchoolRole(role))
+    )) {
+      return false;
+    }
     const passwords = this.readJson<Record<string, string>>(PASSWORDS_KEY) ?? {};
     passwords[account.id] = nextPassword;
     this.writeJson(PASSWORDS_KEY, passwords);
@@ -382,6 +442,7 @@ export class AuthService {
       ...ACCOUNTS,
       ...registered.map(account => ({
         ...account,
+        roles: account.roles.map(role => normalizeSchoolRole(role)),
         password: this.getPassword(account.id, '')
       }))
     ];
@@ -393,18 +454,16 @@ export class AuthService {
 
   private getLeaveTargetRole(leave: Record<string, string>): SchoolRole | undefined {
     const storedRole = leave['targetRole'];
-    if (this.isSchoolRole(storedRole)) return storedRole;
+    if (this.isSchoolRole(storedRole)) return normalizeSchoolRole(storedRole);
     const targetId = leave['targetId'] ?? leave['studentId'];
     return this.getLoginAccounts().find(account => account.id === targetId)?.roles[0];
   }
 
   private isSchoolRole(role: string | undefined): role is SchoolRole {
-    return role === 'ADMIN'
+    return SCHOOL_ROLE_CATALOG.some(item => item.role === role)
+      || role === 'ADMIN'
       || role === 'SUPERVISOR'
-      || role === 'CLASS_INCHARGE'
-      || role === 'TEACHER'
       || role === 'STAFF'
-      || role === 'STUDENT'
       || role === 'PARENT';
   }
 

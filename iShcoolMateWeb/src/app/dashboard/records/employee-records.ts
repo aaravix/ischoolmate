@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { AuthService, EmployeeAttendance, SchoolEmployee } from '../auth/auth.service';
+import { AuthService, EmployeeAttendance, SchoolEmployee, getSchoolRoleLabel } from '../auth/auth.service';
 
 @Component({
   selector: 'app-employee-records',
@@ -22,8 +22,20 @@ export class EmployeeRecords {
   }
 
   get employees(): SchoolEmployee[] {
-    const role = this.isStaffModule ? 'STAFF' : 'TEACHER';
+    const role = this.isStaffModule ? 'ACCOUNTANT' : 'TEACHER';
     return this.auth.getEmployeeDirectory().filter(employee => employee.roles.includes(role));
+  }
+
+  get canManageAttendance(): boolean {
+    return this.auth.hasRoleAccess('SCHOOL_SUPERVISOR');
+  }
+
+  get canCreateAccounts(): boolean {
+    return this.auth.hasRoleAccess('ADMINISTRATOR');
+  }
+
+  roleLabels(roles: SchoolEmployee['roles']): string {
+    return roles.map(getSchoolRoleLabel).join(' · ');
   }
 
   get selectedEmployee(): SchoolEmployee | undefined {
@@ -71,7 +83,9 @@ export class EmployeeRecords {
   }
 
   updateLeave(leave: Record<string, string>, approved: boolean): void {
-    this.auth.updateLeave(leave['id'] ?? '', approved ? 'Approved' : 'Rejected');
-    this.feedback = `Leave application ${approved ? 'approved' : 'rejected'}.`;
+    const updated = this.auth.updateLeave(leave['id'] ?? '', approved ? 'Approved' : 'Rejected');
+    this.feedback = updated
+      ? `Leave application ${approved ? 'approved' : 'rejected'}.`
+      : 'Your role is not permitted to update this leave application.';
   }
 }

@@ -15,7 +15,14 @@ export const dashboardGuard: CanActivateFn = () => {
 
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.currentUser()?.roles.includes('ADMIN')
+  return auth.hasRoleAccess('ADMINISTRATOR')
+    ? true
+    : inject(Router).createUrlTree(['/dashboard']);
+};
+
+export const supervisorGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.hasRoleAccess('SCHOOL_SUPERVISOR')
     ? true
     : inject(Router).createUrlTree(['/dashboard']);
 };

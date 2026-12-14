@@ -33,7 +33,7 @@ export class ResetPassword {
     this.success = this.auth.resetPassword(this.identifier, this.password);
     this.feedback = this.success
       ? 'The account password has been reset in this browser.'
-      : 'No account matches that email address or mobile number.';
+      : 'No account matches, or your role is not permitted to reset its password.';
     if (this.success) {
       this.identifier = '';
       this.password = '';

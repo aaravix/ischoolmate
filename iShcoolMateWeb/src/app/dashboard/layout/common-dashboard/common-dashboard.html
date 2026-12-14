@@ -7,8 +7,8 @@
     <div class="profile-block">
       <div class="profile-avatar">{{ auth.currentUser()?.name?.slice(0, 1) }}</div>
       <div class="min-w-0">
-        <p class="truncate font-semibold">{{ auth.currentUser()?.name }}</p>
-        <p class="truncate text-xs text-slate-400">{{ roleLabel }}</p>
+        <p class="truncate font-semibold" title="{{ auth.currentUser()?.name }}">{{ auth.currentUser()?.name }}</p>
+        <p class="truncate text-xs text-slate-400"  title="{{ roleLabel }}">{{ roleLabel }}</p>
       </div>
     </div>
     <nav class="side-nav" aria-label="Dashboard navigation">
@@ -39,7 +39,7 @@
     <header class="dashboard-topbar">
       <button class="menu-toggle lg:hidden" aria-label="Open navigation" (click)="menuOpen = !menuOpen">☰</button>
       <div>
-        <p class="topbar-eyebrow">iSchoolMate / Workspace</p>
+        <!-- <p class="topbar-eyebrow">iSchoolMate / Workspace</p> -->
         <h1>{{ pageTitle }}</h1>
       </div>
       <a routerLink="/dashboard/notifications" class="topbar-notifications" aria-label="Notifications">
