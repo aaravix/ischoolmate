@@ -1,0 +1,52 @@
+<div class="dashboard-frame">
+  @if (menuOpen) {
+    <button class="sidebar-scrim lg:hidden" aria-label="Close navigation" (click)="closeMenu()"></button>
+  }
+  <aside class="dashboard-sidebar" [class.sidebar-open]="menuOpen">
+    <a routerLink="/dashboard" class="brand" (click)="closeMenu()">iSchool<span>Mate</span></a>
+    <div class="profile-block">
+      <div class="profile-avatar">{{ auth.currentUser()?.name?.slice(0, 1) }}</div>
+      <div class="min-w-0">
+        <p class="truncate font-semibold">{{ auth.currentUser()?.name }}</p>
+        <p class="truncate text-xs text-slate-400">{{ roleLabel }}</p>
+      </div>
+    </div>
+    <nav class="side-nav" aria-label="Dashboard navigation">
+      <p class="nav-caption">WORKSPACE</p>
+      @for (item of visibleMenu; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="side-link-active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+          class="side-link" (click)="closeMenu()">
+          <span class="side-icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+          @if (item.path === '/dashboard/notifications' && unreadCount() > 0) {
+            <span class="unread-badge">{{ unreadCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <a routerLink="/dashboard/change-password" routerLinkActive="side-link-active" class="side-link" (click)="closeMenu()">
+        <span class="side-icon">⚙</span><span>Change password</span>
+      </a>
+      <button class="side-link logout-link" (click)="logout()">
+        <span class="side-icon">↪</span><span>Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  <section class="dashboard-main">
+    <header class="dashboard-topbar">
+      <button class="menu-toggle lg:hidden" aria-label="Open navigation" (click)="menuOpen = !menuOpen">☰</button>
+      <div>
+        <p class="topbar-eyebrow">iSchoolMate / Workspace</p>
+        <h1>{{ pageTitle }}</h1>
+      </div>
+      <a routerLink="/dashboard/notifications" class="topbar-notifications" aria-label="Notifications">
+        <span>♧</span>
+        @if (unreadCount() > 0) { <span class="notification-dot"></span> }
+      </a>
+    </header>
+    <main class="dashboard-content"><router-outlet></router-outlet></main>
+  </section>
+</div>

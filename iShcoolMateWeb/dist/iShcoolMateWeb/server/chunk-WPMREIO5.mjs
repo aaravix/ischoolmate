@@ -1,0 +1,2 @@
+import './polyfills.server.mjs';
+import{a}from"./chunk-26WMADGD.mjs";import"./chunk-TM6QX3OQ.mjs";import"./chunk-GSKEH33Q.mjs";import"./chunk-SHPK566G.mjs";import{Aa as n,Ua as s}from"./chunk-22FSNOHD.mjs";import"./chunk-TWD63J35.mjs";var o=class t{static \u0275fac=function(e){return new(e||t)};static \u0275cmp=n({type:t,selectors:[["app-students-page"]],decls:1,vars:0,template:function(e,r){e&1&&s(0,"app-records")},dependencies:[a],encapsulation:2})};export{o as StudentsPage};

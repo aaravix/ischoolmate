@@ -8,41 +8,107 @@ export default {
   {
     "renderMode": 2,
     "preload": [
-      "chunk-273HEKRZ.js"
+      "chunk-YZRNB4ZQ.js"
     ],
     "route": "/"
   },
   {
     "renderMode": 2,
     "preload": [
-      "chunk-SLJSZH3K.js"
+      "chunk-LTGOOMMF.js"
     ],
     "route": "/login"
   },
   {
-    "renderMode": 2,
+    "renderMode": 1,
     "preload": [
-      "chunk-E6MJNM43.js",
-      "chunk-O2KE55YD.js",
-      "chunk-CQRQFVGN.js"
+      "chunk-OGMKSI7B.js"
     ],
     "route": "/dashboard"
   },
   {
-    "renderMode": 2,
+    "renderMode": 1,
     "preload": [
-      "chunk-7PP7J3IA.js",
-      "chunk-O2KE55YD.js"
+      "chunk-OGMKSI7B.js"
     ],
-    "route": "/change-password"
+    "route": "/dashboard/admin"
   },
   {
-    "renderMode": 2,
+    "renderMode": 1,
     "preload": [
-      "chunk-M6UF4JDO.js",
-      "chunk-CQRQFVGN.js"
+      "chunk-OGMKSI7B.js"
     ],
-    "route": "/register"
+    "route": "/dashboard/register"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/students"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/attendance"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/assignments"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/leave"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/messages"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/notifications"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/change-password"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/reset-password"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/teachers"
+  },
+  {
+    "renderMode": 1,
+    "preload": [
+      "chunk-OGMKSI7B.js"
+    ],
+    "route": "/dashboard/staff"
   },
   {
     "renderMode": 2,
@@ -56,14 +122,11 @@ export default {
 ],
   entryPointToBrowserMapping: undefined,
   assets: {
-    "index.csr.html": {size: 7729, hash: "fb7d8c312569cf7cb8f53e47dc8347bf7af47da264863e3813d98bbd212c3375", text: () => import("./assets-chunks/index_csr_html.mjs").then(m => m.default)},
-    "index.server.html": {size: 1102, hash: "12ddd4456e5f9b230e460a7ca01d25a7d68b085b06bc599020b1c3652b6c62ad", text: () => import("./assets-chunks/index_server_html.mjs").then(m => m.default)},
-    "change-password/index.html": {size: 240, hash: "db096474d521163c4f5fb7d700305222bcea1012b38583442ad232da75e59192", text: () => import("./assets-chunks/change-password_index_html.mjs").then(m => m.default)},
-    "register/index.html": {size: 240, hash: "db096474d521163c4f5fb7d700305222bcea1012b38583442ad232da75e59192", text: () => import("./assets-chunks/register_index_html.mjs").then(m => m.default)},
-    "dashboard/index.html": {size: 240, hash: "db096474d521163c4f5fb7d700305222bcea1012b38583442ad232da75e59192", text: () => import("./assets-chunks/dashboard_index_html.mjs").then(m => m.default)},
-    "login/index.html": {size: 19617, hash: "0a24a91c6fab204bef31a6b21a2173245b77a67d79f36fd6758b247941d86160", text: () => import("./assets-chunks/login_index_html.mjs").then(m => m.default)},
-    "index.html": {size: 23854, hash: "7ee8120546dbe8539a4b1a63be21d2264053a1a835a7715c77aea330817bcfe8", text: () => import("./assets-chunks/index_html.mjs").then(m => m.default)},
-    "forgot-password/index.html": {size: 16561, hash: "059ecf9ef2e3299b5e555eae21f9fd4b874fc6453e0f4ca64426f3a34e48418d", text: () => import("./assets-chunks/forgot-password_index_html.mjs").then(m => m.default)},
-    "styles-JHDTEPMF.css": {size: 23251, hash: "r+ixZHApLLE", text: () => import("./assets-chunks/styles-JHDTEPMF_css.mjs").then(m => m.default)}
+    "index.csr.html": {size: 8760, hash: "337840de606251703e408798585a9d41122b0c9590f6a72eb32a7278b201b7ff", text: () => import("./assets-chunks/index_csr_html.mjs").then(m => m.default)},
+    "index.server.html": {size: 1204, hash: "b0029ab8823224122e89f1e3f848bea645a4acd636c9fc1681678b90f71fa9b0", text: () => import("./assets-chunks/index_server_html.mjs").then(m => m.default)},
+    "index.html": {size: 24933, hash: "6ac5af3408e76ef9a6c21a77e7017e2ceb0f7640bb20a9eb1a6fbb21428c2b58", text: () => import("./assets-chunks/index_html.mjs").then(m => m.default)},
+    "forgot-password/index.html": {size: 17935, hash: "28be0b698f4edaa02f896b82f524560f8a0e8077324848cadebdcae33fa271d2", text: () => import("./assets-chunks/forgot-password_index_html.mjs").then(m => m.default)},
+    "login/index.html": {size: 21708, hash: "d64af58d4884ab72de4143e99a09b6013c2b9c08934ec8de7f3109d929de0f4d", text: () => import("./assets-chunks/login_index_html.mjs").then(m => m.default)},
+    "styles-OBPFTIP4.css": {size: 27440, hash: "5ZRzL1rAkgY", text: () => import("./assets-chunks/styles-OBPFTIP4_css.mjs").then(m => m.default)}
   },
 };

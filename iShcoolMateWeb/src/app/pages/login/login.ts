@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
+import { AuthService } from '../../dashboard/auth/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -10,20 +12,23 @@ import { RouterLink } from '@angular/router';
   styleUrl: './login.css'
 })
 export class Login {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   loginMode: 'email' | 'otp' = 'email';
   username = '';
   mobileNumber = '';
   otp = '';
   password = '';
-  role = 'ADMIN';
-
-  rememberMe = false;
   showPassword = false;
   otpRequested = false;
+  errorMessage = '';
+  infoMessage = '';
 
   setLoginMode(mode: 'email' | 'otp'): void {
     this.loginMode = mode;
+    this.errorMessage = '';
+    this.infoMessage = '';
     this.otp = '';
     this.otpRequested = false;
   }
@@ -31,49 +36,43 @@ export class Login {
   onMobileChanged(): void {
     this.otp = '';
     this.otpRequested = false;
+    this.errorMessage = '';
+    this.infoMessage = '';
   }
 
   requestOtp(): void {
     if (!this.isValidMobile()) {
+      this.errorMessage = 'Enter a valid 10-digit mobile number.';
       return;
     }
-
-    console.log('OTP Request:', { mobileNumber: this.mobileNumber.trim() });
-    // OTP API integration will be added here.
     this.otpRequested = true;
+    this.errorMessage = '';
+    this.infoMessage = 'SMS delivery is not connected here. Use the local access code listed in content.md.';
   }
 
   login(): void {
     if (this.loginMode === 'email') {
       if (!this.isValidEmail() || !this.password) {
+        this.errorMessage = 'Enter a valid email address and password.';
         return;
       }
-
-      const loginRequest = {
-        method: 'EMAIL',
-        username: this.username.trim(),
-        password: this.password,
-        role: this.role,
-        rememberMe: this.rememberMe
-      };
-
-      console.log('Login Request:', loginRequest);
-      // Spring Boot API integration will be added here.
+      if (!this.auth.login(this.username, this.password)) {
+        this.errorMessage = 'The email address or password is incorrect.';
+        return;
+      }
+      this.openDashboard();
       return;
     }
 
     if (!this.isValidMobile() || !this.otpRequested || !/^\d{6}$/.test(this.otp)) {
+      this.errorMessage = 'Enter a valid mobile number and the 6-digit one-time code.';
       return;
     }
-
-    const loginRequest = {
-      method: 'MOBILE_OTP',
-      mobileNumber: this.mobileNumber.trim(),
-      otp: this.otp,
-      role: this.role
-    };
-
-    console.log('Login Request:', loginRequest);
+    if (!this.auth.loginWithMobileOtp(this.mobileNumber, this.otp)) {
+      this.errorMessage = 'The mobile number or one-time code is incorrect.';
+      return;
+    }
+    this.openDashboard();
   }
 
   isValidEmail(): boolean {
@@ -82,5 +81,11 @@ export class Login {
 
   isValidMobile(): boolean {
     return /^[6-9]\d{9}$/.test(this.mobileNumber.trim());
+  }
+
+  private openDashboard(): void {
+    this.errorMessage = '';
+    this.infoMessage = '';
+    void this.router.navigate(['/dashboard']);
   }
 }

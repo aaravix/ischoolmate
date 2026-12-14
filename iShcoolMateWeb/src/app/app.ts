@@ -1,9 +1,10 @@
 
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { Header } from './layout/header/header';
-import { Footer } from './layout/footer/footer';
+import { Header } from './pages/layout/header/header';
+import { Footer } from './pages/layout/footer/footer';
+import { AuthService } from './dashboard/auth/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -11,10 +12,11 @@ import { Footer } from './layout/footer/footer';
   imports: [
     RouterOutlet,
     Header,
-    Footer
-],
+    Footer,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
+  readonly auth = inject(AuthService);
 }

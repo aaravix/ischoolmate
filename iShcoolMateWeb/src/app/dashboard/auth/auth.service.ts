@@ -1,0 +1,381 @@
+import { isPlatformBrowser } from '@angular/common';
+import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+
+export type SchoolRole =
+  | 'ADMIN'
+  | 'SUPERVISOR'
+  | 'CLASS_INCHARGE'
+  | 'TEACHER'
+  | 'STAFF'
+  | 'STUDENT'
+  | 'PARENT';
+
+export interface SchoolAccount {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  roles: SchoolRole[];
+}
+
+export interface SchoolStudent {
+  id: string;
+  name: string;
+  className: string;
+  section: string;
+  attendance: number;
+  subjects: string[];
+  incharge: string;
+  supervisor: string;
+  principal: string;
+  parent: string;
+  parentEmail: string;
+  parentMobile: string;
+  assignments: string[];
+  status: 'Active' | 'Pending admission';
+}
+
+export interface SchoolNotification {
+  id: string;
+  recipientId: string;
+  title: string;
+  message: string;
+  date: string;
+  read: boolean;
+}
+
+export interface SchoolEmployee {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  roles: SchoolRole[];
+}
+
+export interface EmployeeAttendance {
+  id: string;
+  employeeId: string;
+  date: string;
+  status: 'Present' | 'Absent';
+}
+
+interface LoginAccount extends SchoolAccount {
+  password: string;
+}
+
+const INITIAL_PASSWORD = 'School@123';
+export const LOCAL_MOBILE_OTP = '123456';
+const SESSION_KEY = 'ischoolmate.session.v1';
+const PASSWORDS_KEY = 'ischoolmate.passwords.v1';
+const NOTIFICATIONS_KEY = 'ischoolmate.notifications.v1';
+const LEAVES_KEY = 'ischoolmate.leaves.v1';
+const MESSAGES_KEY = 'ischoolmate.messages.v1';
+const ADMISSIONS_KEY = 'ischoolmate.admissions.v1';
+const ACCOUNTS_KEY = 'ischoolmate.accounts.v1';
+const REGISTERED_STUDENTS_KEY = 'ischoolmate.students.v1';
+const EMPLOYEE_ATTENDANCE_KEY = 'ischoolmate.employee-attendance.v1';
+
+const ACCOUNTS: LoginAccount[] = [
+  { id: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['ADMIN'], password: INITIAL_PASSWORD },
+  { id: 'supervisor', name: 'Manish Kushwaha', email: 'manish.kushwaha@ischoolmate.test', mobile: '9000000002', roles: ['SUPERVISOR', 'TEACHER'], password: INITIAL_PASSWORD },
+  { id: 'incharge', name: 'Manju Kumari', email: 'manju.kumari@ischoolmate.test', mobile: '9000000003', roles: ['CLASS_INCHARGE', 'TEACHER'], password: INITIAL_PASSWORD },
+  { id: 'aarav', name: 'Aarav Kushwaha', email: 'aarav.kushwaha@ischoolmate.test', mobile: '9000000005', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'aayan', name: 'Aayan Kushwaha', email: 'aayan.kushwaha@ischoolmate.test', mobile: '9000000006', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'ayansh', name: 'Ayansh Kushwaha', email: 'ayansh.kushwaha@ischoolmate.test', mobile: '9000000007', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'vishal', name: 'Vishal Kushwaha', email: 'vishal.kushwaha@ischoolmate.test', mobile: '9000000008', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'navya', name: 'Navya Kushwaha', email: 'navya.kushwaha@ischoolmate.test', mobile: '9000000009', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'parent', name: 'Kushwaha Family', email: 'parent@ischoolmate.test', mobile: '9000000010', roles: ['PARENT'], password: INITIAL_PASSWORD }
+];
+
+export const SCHOOL_STUDENTS: SchoolStudent[] = [
+  { id: 'aarav', name: 'Aarav Kushwaha', className: 'Class 5', section: 'A', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
+  { id: 'aayan', name: 'Aayan Kushwaha', className: 'Class 4', section: 'A', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
+  { id: 'ayansh', name: 'Ayansh Kushwaha', className: 'Class 3', section: 'B', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
+  { id: 'vishal', name: 'Vishal Kushwaha', className: 'Class 6', section: 'A', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
+  { id: 'navya', name: 'Navya Kushwaha', className: 'Class 2', section: 'A', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
+  { id: 'pending-divyanshi', name: 'Divyanshi Mourya', className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Pending verification', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' },
+  { id: 'pending-sweta', name: 'Sweta Mourya', className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Pending verification', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' }
+];
+
+const DEFAULT_NOTIFICATIONS: SchoolNotification[] = [
+  { id: 'notice-1', recipientId: 'all', title: 'Welcome to the new school portal', message: 'Your school information and updates are available from your dashboard.', date: '2026-12-15', read: false },
+  { id: 'notice-2', recipientId: 'aarav', title: 'Mathematics assignment', message: 'Fractions practice is due this Friday.', date: '2026-12-14', read: false },
+  { id: 'notice-3', recipientId: 'parent', title: 'Parent meeting', message: 'Contact the class incharge to arrange a meeting time.', date: '2026-12-13', read: false },
+  { id: 'notice-4', recipientId: 'admin', title: 'Admissions awaiting review', message: 'Divyanshi Mourya and Sweta Mourya have pending admission records.', date: '2026-12-15', read: false }
+];
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly currentUser = signal<SchoolAccount | null>(this.restoreSession());
+
+  login(email: string, password: string): boolean {
+    const value = email.trim().toLowerCase();
+    const account = this.getLoginAccounts().find(item => item.email.toLowerCase() === value);
+    if (!account || this.getPassword(account.id, account.password) !== password) {
+      return false;
+    }
+
+    this.startSession(account);
+    return true;
+  }
+
+  loginWithMobileOtp(mobile: string, otp: string): boolean {
+    const value = mobile.trim();
+    const account = this.getLoginAccounts().find(item => item.mobile === value);
+    if (!account || otp !== LOCAL_MOBILE_OTP) return false;
+    this.startSession(account);
+    return true;
+  }
+
+  private startSession(account: LoginAccount): void {
+    const { password: _password, ...user } = account;
+    this.currentUser.set(user);
+    if (this.isBrowser) {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.setItem(SESSION_KEY, user.id);
+    }
+  }
+
+  logout(): void {
+    this.currentUser.set(null);
+    if (this.isBrowser) {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  }
+
+  getStudentsForCurrentUser(): SchoolStudent[] {
+    const user = this.currentUser();
+    if (!user) return [];
+    const statuses = this.readJson<Record<string, SchoolStudent['status']>>(ADMISSIONS_KEY) ?? {};
+    const registeredStudents = this.readJson<SchoolStudent[]>(REGISTERED_STUDENTS_KEY) ?? [];
+    const students = [...SCHOOL_STUDENTS, ...registeredStudents].map(student => ({
+      ...student,
+      status: statuses[student.id] ?? student.status
+    }));
+    if (user.roles.includes('ADMIN') || user.roles.includes('SUPERVISOR') || user.roles.includes('CLASS_INCHARGE') || user.roles.includes('TEACHER')) {
+      return students;
+    }
+    if (user.roles.includes('PARENT')) {
+      return students.filter(student =>
+        student.status === 'Active'
+        && (student.parentEmail === user.email || student.parentMobile === user.mobile)
+      );
+    }
+    return students.filter(student => student.id === user.id);
+  }
+
+  getEmployeeDirectory(): SchoolEmployee[] {
+    return this.getLoginAccounts()
+      .filter(account => account.roles.some(role =>
+        role === 'ADMIN' || role === 'SUPERVISOR' || role === 'CLASS_INCHARGE' || role === 'TEACHER' || role === 'STAFF'
+      ))
+      .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
+  }
+
+  getEmployeeAttendance(employeeId: string): EmployeeAttendance[] {
+    return (this.readJson<EmployeeAttendance[]>(EMPLOYEE_ATTENDANCE_KEY) ?? [])
+      .filter(record => record.employeeId === employeeId)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  markEmployeeAttendance(employeeId: string, status: EmployeeAttendance['status']): boolean {
+    if (!this.currentUser()?.roles.includes('ADMIN')) return false;
+    if (!this.getEmployeeDirectory().some(employee => employee.id === employeeId)) return false;
+
+    const now = new Date();
+    const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const attendance = this.readJson<EmployeeAttendance[]>(EMPLOYEE_ATTENDANCE_KEY) ?? [];
+    const existing = attendance.find(record => record.employeeId === employeeId && record.date === date);
+    if (existing) {
+      existing.status = status;
+    } else {
+      attendance.push({ id: `${employeeId}-${date}`, employeeId, date, status });
+    }
+    this.writeJson(EMPLOYEE_ATTENDANCE_KEY, attendance);
+    return true;
+  }
+
+  registerUser(input: {
+    name: string;
+    email: string;
+    mobile: string;
+    role: 'STUDENT' | 'TEACHER' | 'STAFF';
+    password: string;
+    className?: string;
+    section?: string;
+  }): 'success' | 'duplicate' {
+    const email = input.email.trim().toLowerCase();
+    const mobile = input.mobile.trim();
+    if (this.getLoginAccounts().some(account =>
+      account.email.toLowerCase() === email || account.mobile === mobile
+    )) {
+      return 'duplicate';
+    }
+
+    const id = `user-${Date.now().toString(36)}-${this.getLoginAccounts().length + 1}`;
+    const account: SchoolAccount = {
+      id,
+      name: input.name.trim(),
+      email,
+      mobile,
+      roles: [input.role]
+    };
+    const accounts = this.readJson<SchoolAccount[]>(ACCOUNTS_KEY) ?? [];
+    accounts.push(account);
+    this.writeJson(ACCOUNTS_KEY, accounts);
+
+    const passwords = this.readJson<Record<string, string>>(PASSWORDS_KEY) ?? {};
+    passwords[id] = input.password;
+    this.writeJson(PASSWORDS_KEY, passwords);
+
+    if (input.role === 'STUDENT') {
+      const students = this.readJson<SchoolStudent[]>(REGISTERED_STUDENTS_KEY) ?? [];
+      students.push({
+        id,
+        name: account.name,
+        className: input.className?.trim() || 'Unassigned',
+        section: input.section?.trim() || '—',
+        attendance: 0,
+        subjects: [],
+        incharge: 'Pending assignment',
+        supervisor: 'Pending assignment',
+        principal: 'Sanjit Kushwaha',
+        parent: 'Not linked',
+        parentEmail: '',
+        parentMobile: '',
+        assignments: [],
+        status: 'Active'
+      });
+      this.writeJson(REGISTERED_STUDENTS_KEY, students);
+    }
+    return 'success';
+  }
+
+  updateAdmission(studentId: string, status: 'Active' | 'Pending admission'): void {
+    const statuses = this.readJson<Record<string, SchoolStudent['status']>>(ADMISSIONS_KEY) ?? {};
+    statuses[studentId] = status;
+    this.writeJson(ADMISSIONS_KEY, statuses);
+  }
+
+  getNotifications(): SchoolNotification[] {
+    const user = this.currentUser();
+    if (!user) return [];
+    const saved = this.readJson<SchoolNotification[]>(NOTIFICATIONS_KEY);
+    const notices = saved ?? DEFAULT_NOTIFICATIONS;
+    return notices.filter(item => item.recipientId === 'all' || item.recipientId === user.id);
+  }
+
+  markNotificationRead(id: string): void {
+    const notices = this.readJson<SchoolNotification[]>(NOTIFICATIONS_KEY) ?? DEFAULT_NOTIFICATIONS;
+    this.writeJson(NOTIFICATIONS_KEY, notices.map(item => item.id === id ? { ...item, read: true } : item));
+  }
+
+  submitLeave(studentId: string, startDate: string, endDate: string, reason: string): void {
+    const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
+    entries.unshift({
+      id: `leave-${Date.now()}`,
+      studentId,
+      startDate,
+      endDate,
+      reason,
+      status: 'Pending',
+      submittedBy: this.currentUser()?.id ?? ''
+    });
+    this.writeJson(LEAVES_KEY, entries);
+  }
+
+  getLeaves(): Array<Record<string, string>> {
+    const user = this.currentUser();
+    const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
+    if (user?.roles.includes('ADMIN')) return entries;
+    if (user?.roles.includes('PARENT')) {
+      const childIds = new Set(this.getStudentsForCurrentUser().map(student => student.id));
+      return entries.filter(entry => childIds.has(entry['studentId'] ?? ''));
+    }
+    return entries.filter(entry => entry['submittedBy'] === user?.id);
+  }
+
+  updateLeave(id: string, status: 'Approved' | 'Rejected'): void {
+    const entries = this.readJson<Array<Record<string, string>>>(LEAVES_KEY) ?? [];
+    this.writeJson(LEAVES_KEY, entries.map(entry => entry['id'] === id ? { ...entry, status } : entry));
+  }
+
+  sendMessage(recipient: string, message: string): void {
+    const entries = this.readJson<Array<Record<string, string>>>(MESSAGES_KEY) ?? [];
+    entries.unshift({
+      from: this.currentUser()?.name ?? '',
+      recipient,
+      message,
+      date: new Date().toISOString()
+    });
+    this.writeJson(MESSAGES_KEY, entries);
+  }
+
+  getMessages(): Array<Record<string, string>> {
+    const user = this.currentUser();
+    const entries = this.readJson<Array<Record<string, string>>>(MESSAGES_KEY) ?? [];
+    return entries.filter(entry => entry['from'] === user?.name);
+  }
+
+  changePassword(currentPassword: string, nextPassword: string): boolean {
+    const user = this.currentUser();
+    if (!user || this.getPassword(user.id, INITIAL_PASSWORD) !== currentPassword) return false;
+    const passwords = this.readJson<Record<string, string>>(PASSWORDS_KEY) ?? {};
+    passwords[user.id] = nextPassword;
+    this.writeJson(PASSWORDS_KEY, passwords);
+    return true;
+  }
+
+  resetPassword(identifier: string, nextPassword: string): boolean {
+    const value = identifier.trim().toLowerCase();
+    const account = this.getLoginAccounts().find(item => item.email.toLowerCase() === value || item.mobile === value);
+    if (!account) return false;
+    const passwords = this.readJson<Record<string, string>>(PASSWORDS_KEY) ?? {};
+    passwords[account.id] = nextPassword;
+    this.writeJson(PASSWORDS_KEY, passwords);
+    return true;
+  }
+
+  private restoreSession(): SchoolAccount | null {
+    if (!this.isBrowser) return null;
+    localStorage.removeItem(SESSION_KEY);
+    const id = sessionStorage.getItem(SESSION_KEY);
+    const account = this.getLoginAccounts().find(item => item.id === id);
+    if (!account) return null;
+    const { password: _password, ...user } = account;
+    return user;
+  }
+
+  private getLoginAccounts(): LoginAccount[] {
+    const registered = this.readJson<SchoolAccount[]>(ACCOUNTS_KEY) ?? [];
+    return [
+      ...ACCOUNTS,
+      ...registered.map(account => ({
+        ...account,
+        password: this.getPassword(account.id, '')
+      }))
+    ];
+  }
+
+  private getPassword(id: string, fallback: string): string {
+    return this.readJson<Record<string, string>>(PASSWORDS_KEY)?.[id] ?? fallback;
+  }
+
+  private readJson<T>(key: string): T | null {
+    if (!this.isBrowser) return null;
+    const value = localStorage.getItem(key);
+    if (!value) return null;
+    return JSON.parse(value) as T;
+  }
+
+  private writeJson(key: string, value: unknown): void {
+    if (this.isBrowser) localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  private writeStorage(key: string, value: string): void {
+    if (this.isBrowser) localStorage.setItem(key, value);
+  }
+
+}

@@ -1,0 +1,2 @@
+import './polyfills.server.mjs';
+import{a as o}from"./chunk-26WMADGD.mjs";import"./chunk-TM6QX3OQ.mjs";import"./chunk-GSKEH33Q.mjs";import"./chunk-SHPK566G.mjs";import{Aa as t,Ua as n}from"./chunk-22FSNOHD.mjs";import"./chunk-TWD63J35.mjs";var s=class a{static \u0275fac=function(e){return new(e||a)};static \u0275cmp=t({type:a,selectors:[["app-leave-page"]],decls:1,vars:0,template:function(e,r){e&1&&n(0,"app-records")},dependencies:[o],encapsulation:2})};export{s as LeavePage};

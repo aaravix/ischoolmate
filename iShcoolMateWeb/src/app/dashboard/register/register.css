@@ -1,0 +1,18 @@
+.register-page{padding:8px 0}
+.register-shell{display:grid;max-width:1120px;margin:0 auto;overflow:hidden;border:1px solid #e2e8f0;border-radius:22px;background:#fff;box-shadow:0 12px 32px #0f172a0d}
+.register-intro{display:flex;flex-direction:column;justify-content:center;background:#0284c7;padding:34px;color:#fff}
+.register-form-panel{padding:28px}
+.register-form{display:grid;gap:16px}
+.register-grid{display:grid;gap:16px}
+.register-field{display:flex;flex-direction:column;gap:7px}
+.register-field label{font-size:13px;font-weight:650;color:#334155}
+.register-field input,.register-field select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:10px 12px;color:#0f172a;outline:none}
+.register-field input:focus,.register-field select:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px #0ea5e922}
+.field-error{font-size:12px;color:#b91c1c}
+.register-submit{min-height:46px;border:0;border-radius:9px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer}
+.register-submit:hover{background:#0369a1}
+.register-submit:disabled{cursor:not-allowed;opacity:.5}
+.register-feedback{border-radius:8px;padding:12px;font-size:13px}
+.feedback-success{background:#ecfdf5;color:#047857}
+.feedback-error{background:#fef2f2;color:#b91c1c}
+@media(min-width:768px){.register-shell{grid-template-columns:0.85fr 1.15fr}.register-intro{padding:48px}.register-form-panel{padding:42px}.register-grid{grid-template-columns:1fr 1fr}}

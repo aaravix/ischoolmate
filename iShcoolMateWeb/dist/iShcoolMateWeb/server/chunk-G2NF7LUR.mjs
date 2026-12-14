@@ -1,0 +1,2 @@
+import './polyfills.server.mjs';
+import{a as n}from"./chunk-TPQX34QN.mjs";import"./chunk-TM6QX3OQ.mjs";import"./chunk-SHPK566G.mjs";import{Aa as a,Ua as o}from"./chunk-22FSNOHD.mjs";import"./chunk-TWD63J35.mjs";var f=class t{static \u0275fac=function(e){return new(e||t)};static \u0275cmp=a({type:t,selectors:[["app-staff-directory"]],decls:1,vars:0,template:function(e,p){e&1&&o(0,"app-employee-records")},dependencies:[n],encapsulation:2})};export{f as Staff};

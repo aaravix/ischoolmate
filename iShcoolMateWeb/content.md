@@ -1126,23 +1126,26 @@ The final application must be fully functional, database-connected, permission-c
 
 ---
 
-# Local Test Accounts
+# Local Access Credentials
 
-Use the following accounts to test role-based sign in. All accounts share the same password and mobile OTP.
+Sign in using the listed email and shared password, or request a one-time code using the listed mobile number. Supervisor and class-incharge responsibilities are assigned to teachers; the corresponding accounts retain the Teacher role as well.
 
-| Role | Email | Mobile |
-|---|---|---|
-| Admin | `admin@ischoolmate.test` | `9000000001` |
-| Staff | `staff@ischoolmate.test` | `9000000002` |
-| Teacher | `teacher@ischoolmate.test` | `9000000003` |
-| Supervisor | `supervisor@ischoolmate.test` | `9000000004` |
-| Class Incharge | `incharge@ischoolmate.test` | `9000000005` |
-| Student | `student@ischoolmate.test` | `9000000006` |
-| Parent | `parent@ischoolmate.test` | `9000000007` |
+| Account | Role(s) | Email | Mobile |
+|---|---|---|---|
+| Sanjit Kushwaha | Admin | `sanjit.kushwaha@ischoolmate.test` | `9000000001` |
+| Manish Kushwaha | Supervisor, Teacher | `manish.kushwaha@ischoolmate.test` | `9000000002` |
+| Manju Kumari | Class Incharge, Teacher | `manju.kumari@ischoolmate.test` | `9000000003` |
+| Aarav Kushwaha | Student | `aarav.kushwaha@ischoolmate.test` | `9000000005` |
+| Aayan Kushwaha | Student | `aayan.kushwaha@ischoolmate.test` | `9000000006` |
+| Ayansh Kushwaha | Student | `ayansh.kushwaha@ischoolmate.test` | `9000000007` |
+| Vishal Kushwaha | Student | `vishal.kushwaha@ischoolmate.test` | `9000000008` |
+| Navya Kushwaha | Student | `navya.kushwaha@ischoolmate.test` | `9000000009` |
+| Kushwaha Family | Parent (linked to all five active students) | `parent@ischoolmate.test` | `9000000010` |
 
 - Password for every account: `School@123`
-- Mobile sign-in OTP: `123456`
+- Local mobile sign-in OTP: `123456`
+- Divyanshi Mourya and Sweta Mourya are pending admissions and do not have sign-in accounts until approved.
 
-These are local frontend test fixtures. The `.test` email domain is reserved for testing, the mobile values are identifiers only, and no SMS or password-reset email is sent. Password changes apply only to the current running app session and revert when it restarts. Replace these fixtures with Spring Boot authentication and real account provisioning before deployment; never use these credentials in production.
+The `.test` email domain and listed mobile numbers are reserved local identifiers. This Angular project has no authentication server or database: the accounts and school records are seeded in the client, while sign-in sessions, password changes, leave requests, notifications, and admission decisions are stored in the browser's local storage. The local OTP is accepted by the frontend only; no SMS is sent. Do not deploy these credentials or treat browser-side access checks as production security; connect a server-side authentication and school-data API before using real student information.
 
 ---
