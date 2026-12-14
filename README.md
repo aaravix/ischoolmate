@@ -59,3 +59,16 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 "# ischoolmate" 
 # ischoolmate
+
+…or create a new repository on the command line
+echo "# ischoolmate" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M master
+git remote add origin https://github.com/aaravix/ischoolmate.git
+git push -u origin master
+…or push an existing repository from the command line
+git remote add origin https://github.com/aaravix/ischoolmate.git
+git branch -M master
+git push -u origin master# ischoolmate
