@@ -54,6 +54,48 @@ describe('AuthService', () => {
     expect(auth.currentUser()?.name).toBe('Aarav Kushwaha');
   });
 
+  it('stores emergency contact details for teacher and staff directory records', () => {
+    expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.registerUser({
+      name: 'Emergency Contact Teacher',
+      email: 'emergency.teacher@ischoolmate.test',
+      mobile: '9000000018',
+      role: 'TEACHER',
+      password: 'Teacher@123',
+      address: '12 School Lane, Springfield',
+      emergencyContactName: 'Parent Contact',
+      emergencyContactRelationship: 'Parent',
+      emergencyContactMobile: '9000000019',
+      emergencyContactEmail: 'parent.contact@ischoolmate.test'
+    })).toBe('success');
+
+    const employee = auth.getEmployeeDirectory()
+      .find(account => account.email === 'emergency.teacher@ischoolmate.test');
+    expect(employee).toMatchObject({
+      address: '12 School Lane, Springfield',
+      emergencyContactName: 'Parent Contact',
+      emergencyContactRelationship: 'Parent',
+      emergencyContactMobile: '9000000019',
+      emergencyContactEmail: 'parent.contact@ischoolmate.test'
+    });
+  });
+
+  it('stores and shows an address on a registered student record', () => {
+    expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.registerUser({
+      name: 'Address Test Student',
+      email: 'address.student@ischoolmate.test',
+      mobile: '9000000016',
+      role: 'STUDENT',
+      password: 'Student@123',
+      address: '34 Main Street, Springfield'
+    })).toBe('success');
+
+    auth.logout();
+    expect(auth.login('address.student@ischoolmate.test', 'Student@123')).toBe(true);
+    expect(auth.getStudentsForCurrentUser()[0].address).toBe('34 Main Street, Springfield');
+  });
+
   it('rejects invalid credentials and limits a parent to linked active children', () => {
     expect(auth.login('parent@ischoolmate.test', 'wrong-password')).toBe(false);
     expect(auth.login('parent@ischoolmate.test', 'School@123')).toBe(true);

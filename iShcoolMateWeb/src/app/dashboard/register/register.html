@@ -46,6 +46,39 @@
           </div>
         </div>
 
+        @if (needsAddress) {
+          <div class="register-field">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" [(ngModel)]="address" rows="3" autocomplete="street-address" placeholder="Enter full address"></textarea>
+          </div>
+        }
+
+        @if (needsEmergencyContact) {
+          <fieldset class="space-y-3 rounded-xl border border-slate-200 p-4">
+            <legend class="px-1 text-sm font-semibold text-slate-800">Emergency contact (parent / guardian)</legend>
+            <div class="register-grid">
+              <div class="register-field">
+                <label for="emergencyContactName">Contact name</label>
+                <input id="emergencyContactName" name="emergencyContactName" type="text" [(ngModel)]="emergencyContactName" autocomplete="off" placeholder="Parent or guardian name">
+              </div>
+              <div class="register-field">
+                <label for="emergencyContactRelationship">Relationship</label>
+                <input id="emergencyContactRelationship" name="emergencyContactRelationship" type="text" [(ngModel)]="emergencyContactRelationship" autocomplete="off" placeholder="For example, parent">
+              </div>
+            </div>
+            <div class="register-grid">
+              <div class="register-field">
+                <label for="emergencyContactMobile">Contact mobile</label>
+                <input id="emergencyContactMobile" name="emergencyContactMobile" type="tel" [(ngModel)]="emergencyContactMobile" maxlength="10" inputmode="numeric" autocomplete="off" placeholder="10-digit number">
+              </div>
+              <div class="register-field">
+                <label for="emergencyContactEmail">Contact email (optional)</label>
+                <input id="emergencyContactEmail" name="emergencyContactEmail" type="email" [(ngModel)]="emergencyContactEmail" email autocomplete="off" placeholder="name@example.com">
+              </div>
+            </div>
+          </fieldset>
+        }
+
         @if (accountRoles.includes('STUDENT')) {
           <div class="register-grid">
             <div class="register-field">

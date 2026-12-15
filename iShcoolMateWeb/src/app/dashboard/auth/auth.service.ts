@@ -15,15 +15,23 @@ export type { CanonicalSchoolRole, SchoolRole } from './role-access';
 
 export interface SchoolAccount {
   id: string;
+  loginRole: string;
   name: string;
   email: string;
   mobile: string;
   roles: SchoolRole[];
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactRelationship?: string;
+  emergencyContactMobile?: string;
+  emergencyContactEmail?: string;
 }
 
 export interface SchoolStudent {
   id: string;
   name: string;
+  photo: string;
+  address?: string;
   className: string;
   section: string;
   attendance: number;
@@ -49,10 +57,16 @@ export interface SchoolNotification {
 
 export interface SchoolEmployee {
   id: string;
+  loginRole: string;
   name: string;
   email: string;
   mobile: string;
   roles: SchoolRole[];
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactRelationship?: string;
+  emergencyContactMobile?: string;
+  emergencyContactEmail?: string;
 }
 
 export interface EmployeeAttendance {
@@ -79,25 +93,25 @@ const REGISTERED_STUDENTS_KEY = 'ischoolmate.students.v1';
 const EMPLOYEE_ATTENDANCE_KEY = 'ischoolmate.employee-attendance.v1';
 
 const ACCOUNTS: LoginAccount[] = [
-  { id: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'], password: INITIAL_PASSWORD },
-  { id: 'supervisor', name: 'Manish Kushwaha', email: 'manish.kushwaha@ischoolmate.test', mobile: '9000000002', roles: ['SCHOOL_SUPERVISOR', 'TEACHER'], password: INITIAL_PASSWORD },
-  { id: 'incharge', name: 'Manju Kumari', email: 'manju.kumari@ischoolmate.test', mobile: '9000000003', roles: ['CLASS_INCHARGE', 'TEACHER'], password: INITIAL_PASSWORD },
-  { id: 'aarav', name: 'Aarav Kushwaha', email: 'aarav.kushwaha@ischoolmate.test', mobile: '9000000005', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'aayan', name: 'Aayan Kushwaha', email: 'aayan.kushwaha@ischoolmate.test', mobile: '9000000006', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'ayansh', name: 'Ayansh Kushwaha', email: 'ayansh.kushwaha@ischoolmate.test', mobile: '9000000007', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'vishal', name: 'Vishal Kushwaha', email: 'vishal.kushwaha@ischoolmate.test', mobile: '9000000008', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'navya', name: 'Navya Kushwaha', email: 'navya.kushwaha@ischoolmate.test', mobile: '9000000009', roles: ['STUDENT'], password: INITIAL_PASSWORD },
-  { id: 'parent', name: 'Kushwaha Family', email: 'parent@ischoolmate.test', mobile: '9000000010', roles: ['GUARDIAN'], password: INITIAL_PASSWORD }
+  { id: 'JDKE101', loginRole: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'], password: INITIAL_PASSWORD },
+  { id: 'JDKE102', loginRole: 'supervisor', name: 'Manish Kushwaha', email: 'manish.kushwaha@ischoolmate.test', mobile: '9000000002', roles: ['SCHOOL_SUPERVISOR', 'TEACHER'], password: INITIAL_PASSWORD },
+  { id: 'JDKE103', loginRole: 'incharge', name: 'Manju Kumari', email: 'manju.kumari@ischoolmate.test', mobile: '9000000003', roles: ['CLASS_INCHARGE', 'TEACHER'], password: INITIAL_PASSWORD },
+  { id: 'JDKE104', loginRole: 'aarav', name: 'Aarav Kushwaha', email: 'aarav.kushwaha@ischoolmate.test', mobile: '9000000005', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'JDKE105', loginRole: 'aayan', name: 'Aayan Kushwaha', email: 'aayan.kushwaha@ischoolmate.test', mobile: '9000000006', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'JDKE106', loginRole: 'ayansh', name: 'Ayansh Kushwaha', email: 'ayansh.kushwaha@ischoolmate.test', mobile: '9000000007', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'JDKE107', loginRole: 'vishal', name: 'Vishal Kushwaha', email: 'vishal.kushwaha@ischoolmate.test', mobile: '9000000008', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'JDKE108', loginRole: 'navya', name: 'Navya Kushwaha', email: 'navya.kushwaha@ischoolmate.test', mobile: '9000000009', roles: ['STUDENT'], password: INITIAL_PASSWORD },
+  { id: 'JDKE109', loginRole: 'parent', name: 'Sanju Kushwaha', email: 'parent@ischoolmate.test', mobile: '9000000010', roles: ['GUARDIAN'], password: INITIAL_PASSWORD }
 ];
 
 export const SCHOOL_STUDENTS: SchoolStudent[] = [
-  { id: 'aarav', name: 'Aarav Kushwaha', className: 'Class 5', section: 'A', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
-  { id: 'aayan', name: 'Aayan Kushwaha', className: 'Class 4', section: 'A', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
-  { id: 'ayansh', name: 'Ayansh Kushwaha', className: 'Class 3', section: 'B', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
-  { id: 'vishal', name: 'Vishal Kushwaha', className: 'Class 6', section: 'A', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
-  { id: 'navya', name: 'Navya Kushwaha', className: 'Class 2', section: 'A', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kushwaha Family', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
-  { id: 'pending-divyanshi', name: 'Divyanshi Mourya', className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Pending verification', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' },
-  { id: 'pending-sweta', name: 'Sweta Mourya', className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Pending verification', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' }
+  { id: 'JDKS101', name: 'Aarav Kushwaha', photo: '/assets/images/default-avatar.svg', address: "abc", className: 'Class 5', section: 'A', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'San Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
+  { id: 'JDKS102', name: 'Aayan Kushwaha', photo: '/assets/images/default-avatar.svg', address: "def", className: 'Class 4', section: 'A', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Jit Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
+  { id: 'JDKS103', name: 'Ayansh Kushwaha', photo: '/assets/images/default-avatar.svg', address: "ghi", className: 'Class 3', section: 'B', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kush Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
+  { id: 'JDKS104', name: 'Vishal Kushwaha', photo: '/assets/images/default-avatar.svg', address: "jkl", className: 'Class 6', section: 'A', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sanju Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
+  { id: 'JDKS105', name: 'Navya Kushwaha', photo: '/assets/images/default-avatar.svg', address: "mno", className: 'Class 2', section: 'A', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sam Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
+  { id: 'JDKS106', name: 'Divyanshi Mourya', photo: '/assets/images/default-avatar.svg', address: "pqr", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Parmod', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' },
+  { id: 'JDKS107', name: 'Sweta Mourya', photo: '/assets/images/default-avatar.svg', address: "stu", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kumar ', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' }
 ];
 
 const DEFAULT_NOTIFICATIONS: SchoolNotification[] = [
@@ -192,13 +206,37 @@ export class AuthService {
         const canonicalRole = normalizeSchoolRole(role);
         return canonicalRole !== 'STUDENT' && canonicalRole !== 'GUARDIAN';
       }))
-      .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
+      .map(({
+        id,
+        loginRole,
+        name,
+        email,
+        mobile,
+        roles,
+        address,
+        emergencyContactName,
+        emergencyContactRelationship,
+        emergencyContactMobile,
+        emergencyContactEmail
+      }) => ({
+        id,
+        loginRole,
+        name,
+        email,
+        mobile,
+        roles,
+        address,
+        emergencyContactName,
+        emergencyContactRelationship,
+        emergencyContactMobile,
+        emergencyContactEmail
+      }));
   }
 
   getStudentDirectory(): SchoolAccount[] {
     return this.getLoginAccounts()
       .filter(account => account.roles.includes('STUDENT'))
-      .map(({ id, name, email, mobile, roles }) => ({ id, name, email, mobile, roles }));
+      .map(({ id, loginRole, name, email, mobile, roles }) => ({ id, loginRole, name, email, mobile, roles }));
   }
 
   getEmployeeAttendance(employeeId: string): EmployeeAttendance[] {
@@ -239,6 +277,11 @@ export class AuthService {
     password: string;
     className?: string;
     section?: string;
+    address?: string;
+    emergencyContactName?: string;
+    emergencyContactRelationship?: string;
+    emergencyContactMobile?: string;
+    emergencyContactEmail?: string;
   }): 'success' | 'duplicate' | 'unauthorized' {
     if (!this.hasRoleAccess('ADMINISTRATOR')) return 'unauthorized';
     const requestedRoles = input.roles?.length ? input.roles : input.role ? [input.role] : [];
@@ -260,10 +303,16 @@ export class AuthService {
     const id = `user-${Date.now().toString(36)}-${this.getLoginAccounts().length + 1}`;
     const account: SchoolAccount = {
       id,
+      loginRole: input.name.trim().toUpperCase().replace(/\s+/g, '-'),
       name: input.name.trim(),
       email,
       mobile,
-      roles: normalizedRoles
+      roles: normalizedRoles,
+      address: input.address?.trim() || undefined,
+      emergencyContactName: input.emergencyContactName?.trim() || undefined,
+      emergencyContactRelationship: input.emergencyContactRelationship?.trim() || undefined,
+      emergencyContactMobile: input.emergencyContactMobile?.trim() || undefined,
+      emergencyContactEmail: input.emergencyContactEmail?.trim().toLowerCase() || undefined
     };
     const accounts = this.readJson<SchoolAccount[]>(ACCOUNTS_KEY) ?? [];
     accounts.push(account);
@@ -278,7 +327,9 @@ export class AuthService {
       students.push({
         id,
         name: account.name,
+        address: input.address?.trim() || undefined,
         className: input.className?.trim() || 'Unassigned',
+        photo: '/assets/images/default-avatar.svg',
         section: input.section?.trim() || '—',
         attendance: 0,
         subjects: [],

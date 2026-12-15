@@ -49,10 +49,10 @@ export class Records {
 
   get section(): string { return this.router.url.split('/').pop() ?? ''; }
   get visibleStudents(): SchoolStudent[] {
+    if (this.section === 'students') return this.students;
     if (this.selectedStudentId) {
       return this.students.filter(student => student.id === this.selectedStudentId);
     }
-    if (this.section === 'students') return this.students;
     return this.students.filter(student => student.status === 'Active');
   }
   get selectedStudent(): SchoolStudent | undefined {

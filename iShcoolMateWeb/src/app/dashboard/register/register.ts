@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { AuthService, CanonicalSchoolRole, SCHOOL_ROLE_CATALOG } from '../auth/auth.service';
 
@@ -12,11 +13,17 @@ import { AuthService, CanonicalSchoolRole, SCHOOL_ROLE_CATALOG } from '../auth/a
 })
 export class RegisterUser {
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
 
   fullName = '';
   email = '';
   mobileNumber = '';
-  accountRoles: CanonicalSchoolRole[] = ['STUDENT'];
+  address = '';
+  emergencyContactName = '';
+  emergencyContactRelationship = '';
+  emergencyContactMobile = '';
+  emergencyContactEmail = '';
+  accountRoles: CanonicalSchoolRole[] = [this.initialRole()];
   className = '';
   section = '';
   password = '';
@@ -27,6 +34,23 @@ export class RegisterUser {
   get availableRoles() {
     const assignable = new Set(this.auth.getAssignableRoles());
     return SCHOOL_ROLE_CATALOG.filter(item => assignable.has(item.role));
+  }
+
+  private initialRole(): CanonicalSchoolRole {
+    const requestedRole = this.route.snapshot.queryParamMap.get('role');
+    const registrationRoles: CanonicalSchoolRole[] = ['STUDENT', 'TEACHER', 'ACCOUNTANT'];
+    return registrationRoles.find(role =>
+      role === requestedRole && this.availableRoles.some(item => item.role === role)
+    ) ?? 'STUDENT';
+  }
+
+  get needsEmergencyContact(): boolean {
+    return this.accountRoles.includes('TEACHER') || this.accountRoles.includes('ACCOUNTANT');
+  }
+
+  get needsAddress(): boolean {
+    return this.accountRoles.includes('STUDENT') || this.accountRoles.includes('TEACHER')
+      || this.accountRoles.includes('ACCOUNTANT');
   }
 
   toggleRole(role: CanonicalSchoolRole, selected: boolean): void {
@@ -60,7 +84,12 @@ export class RegisterUser {
       roles: this.accountRoles,
       password: this.password,
       className: this.className,
-      section: this.section
+      section: this.section,
+      address: this.address,
+      emergencyContactName: this.emergencyContactName,
+      emergencyContactRelationship: this.emergencyContactRelationship,
+      emergencyContactMobile: this.emergencyContactMobile,
+      emergencyContactEmail: this.emergencyContactEmail
     });
 
     if (result === 'duplicate') {
@@ -80,6 +109,11 @@ export class RegisterUser {
     this.fullName = '';
     this.email = '';
     this.mobileNumber = '';
+    this.address = '';
+    this.emergencyContactName = '';
+    this.emergencyContactRelationship = '';
+    this.emergencyContactMobile = '';
+    this.emergencyContactEmail = '';
     this.accountRoles = ['STUDENT'];
     this.className = '';
     this.section = '';

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { Records } from './records';
@@ -12,7 +12,7 @@ describe('Records leave applicant search', () => {
     sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Records],
-      providers: [provideRouter([])]
+      providers: [provideRouter([{ path: 'dashboard/students', component: Records }])]
     }).compileComponents();
     auth = TestBed.inject(AuthService);
   });
@@ -49,5 +49,17 @@ describe('Records leave applicant search', () => {
       'STUDENT',
       'ME'
     ]);
+  });
+
+  it('keeps the full student list visible after selecting a student', async () => {
+    expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    await TestBed.inject(Router).navigateByUrl('/dashboard/students');
+    const records = TestBed.createComponent(Records).componentInstance;
+    const studentCount = records.students.length;
+
+    records.selectStudent(records.students[1]);
+
+    expect(records.visibleStudents).toHaveLength(studentCount);
+    expect(records.selectedStudent?.id).toBe(records.students[1].id);
   });
 });

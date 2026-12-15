@@ -1120,7 +1120,7 @@ Sign in using the listed email and shared password, or request a one-time code u
 | Ayansh Kushwaha | Student | `ayansh.kushwaha@ischoolmate.test` | `9000000007` |
 | Vishal Kushwaha | Student | `vishal.kushwaha@ischoolmate.test` | `9000000008` |
 | Navya Kushwaha | Student | `navya.kushwaha@ischoolmate.test` | `9000000009` |
-| Kushwaha Family | Guardian (linked to all five active students) | `parent@ischoolmate.test` | `9000000010` |
+| Sanju Kushwaha | Guardian (linked to all five active students) | `parent@ischoolmate.test` | `9000000010` |
 
 - Password for every account: `School@123`
 - Local mobile sign-in OTP: `123456`

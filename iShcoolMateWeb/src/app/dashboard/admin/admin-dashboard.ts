@@ -1,10 +1,12 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { AuthService, SchoolStudent } from '../auth/auth.service';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './admin-dashboard.html'
 })
 export class AdminDashboard {
