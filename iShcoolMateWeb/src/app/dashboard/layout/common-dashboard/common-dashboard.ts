@@ -25,7 +25,7 @@ export class CommonDashboard {
   readonly menu: MenuItem[] = [
     { label: 'Overview', path: '/dashboard', icon: '⌂', minimumRole: 'STUDENT' },
     { label: 'Administration', path: '/dashboard/admin', icon: '▦', minimumRole: 'ADMINISTRATOR' },
-    { label: 'Add student or staff', path: '/dashboard/register', icon: '+', minimumRole: 'ADMINISTRATOR' },
+    { label: 'Register', path: '/dashboard/register', icon: '+', minimumRole: 'ADMINISTRATOR' },
     { label: 'Students', path: '/dashboard/students', icon: '♙', minimumRole: 'STUDENT' },
     { label: 'Teachers', path: '/dashboard/teachers', icon: '♧', minimumRole: 'SCHOOL_SUPERVISOR' },
     { label: 'Staff', path: '/dashboard/staff', icon: '♙', minimumRole: 'SCHOOL_SUPERVISOR' },

@@ -1,0 +1,86 @@
+<form class="register-form w-full max-w-none" (ngSubmit)="register()" #registerForm="ngForm" novalidate>
+  <div class="flex w-full flex-col items-start gap-4 lg:flex-row">
+    <fieldset class="min-w-0 flex-1 space-y-3 rounded-xl border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-semibold text-slate-800"> {{ accountRoleLabel.charAt(0).toLocaleUpperCase() + accountRoleLabel.slice(1).toLocaleLowerCase() }}</legend>
+      <div class="register-field">
+        <label for="employeeRole">Role</label>
+        <select id="employeeRole" name="employeeRole" [(ngModel)]="role">
+          @for (option of availableEmployeeRoles; track option.role) {
+          <option [value]="option.role">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="register-field">
+        <label for="employeeFullName">Full name</label>
+        <input id="employeeFullName" name="fullName" type="text" [(ngModel)]="fullName" required minlength="2"
+          autocomplete="name" placeholder="Enter full name">
+      </div>
+
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="employeeEmail">Email address</label>
+          <input id="employeeEmail" name="email" type="email" [(ngModel)]="email" required email autocomplete="email"
+            placeholder="name@school.com">
+        </div>
+        <div class="register-field">
+          <label for="employeeMobile">Mobile number</label>
+          <input id="employeeMobile" name="mobileNumber" type="tel" [(ngModel)]="mobileNumber" required
+            pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10-digit number">
+        </div>
+      </div>
+
+      <div class="register-field">
+        <label for="employeeAddress">Address</label>
+        <textarea id="employeeAddress" name="address" [(ngModel)]="address" rows="3" autocomplete="street-address"
+          placeholder="Enter full address"></textarea>
+      </div>
+    </fieldset>
+    <fieldset class="min-w-0 flex-1 space-y-3 rounded-xl border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-semibold text-slate-800">Emergency contact (parent / guardian)</legend>
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="emergencyContactName">Contact name</label>
+          <input id="emergencyContactName" name="emergencyContactName" type="text" [(ngModel)]="emergencyContactName"
+            autocomplete="off" placeholder="Parent or guardian name">
+        </div>
+        <div class="register-field">
+          <label for="emergencyContactRelationship">Relationship</label>
+          <select id="emergencyContactRelationship" name="emergencyContactRelationship"
+            [(ngModel)]="emergencyContactRelationship">
+            <option value="" disabled>Select relationship</option>
+            <option value="Parent">Parent</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Child">Child</option>
+            <option value="Sibling">Sibling</option>
+            <option value="Relative">Relative</option>
+            <option value="Friend">Friend</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="emergencyContactMobile">Contact mobile</label>
+          <input id="emergencyContactMobile" name="emergencyContactMobile" type="tel"
+            [(ngModel)]="emergencyContactMobile" maxlength="10" inputmode="numeric" autocomplete="off"
+            placeholder="10-digit number">
+        </div>
+        <div class="register-field">
+          <label for="emergencyContactEmail">Contact email (optional)</label>
+          <input id="emergencyContactEmail" name="emergencyContactEmail" type="email"
+            [(ngModel)]="emergencyContactEmail" email autocomplete="off" placeholder="name@example.com">
+        </div>
+      </div>
+    </fieldset>
+  </div>
+  @if (feedback) {
+  <p role="status" class="register-feedback" [class.feedback-success]="success" [class.feedback-error]="!success">{{
+    feedback }}</p>
+  }
+
+  <button type="submit"
+    [disabled]="registerForm.invalid || !isValidEmail() || !isValidMobile() || !isStrongPassword || !passwordsMatch()"
+    class="register-submit">
+    Register  {{ accountRoleLabel.charAt(0).toLocaleUpperCase() + accountRoleLabel.slice(1).toLocaleLowerCase() }}
+  </button>
+</form>

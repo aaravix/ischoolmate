@@ -54,7 +54,11 @@
               <div class="sm:col-span-2">
                 <h4 class="text-xs font-semibold text-slate-500">Parent / Guardian details</h4>
                 <dl class="mt-2 grid gap-3 sm:grid-cols-3">
-                  <div><dt class="text-xs text-slate-500">Name</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ student.parent || 'Not provided' }}</dd></div>
+                  <div><dt class="text-xs text-slate-500">Father</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ student.fatherName || 'Not provided' }}</dd></div>
+                  <div><dt class="text-xs text-slate-500">Mother</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ student.motherName || 'Not provided' }}</dd></div>
+                  @if (!student.fatherName && !student.motherName) {
+                    <div><dt class="text-xs text-slate-500">Parent / guardian name</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ student.parent || 'Not provided' }}</dd></div>
+                  }
                   <div><dt class="text-xs text-slate-500">Email</dt><dd class="mt-1 text-sm">@if (student.parentEmail) { <a class="text-sky-700 hover:underline" [href]="'mailto:' + student.parentEmail">{{ student.parentEmail }}</a> } @else { <span class="text-slate-500">Not provided</span> }</dd></div>
                   <div><dt class="text-xs text-slate-500">Mobile</dt><dd class="mt-1 text-sm">@if (student.parentMobile) { <a class="text-sky-700 hover:underline" [href]="'tel:' + student.parentMobile">{{ student.parentMobile }}</a> } @else { <span class="text-slate-500">Not provided</span> }</dd></div>
                 </dl>

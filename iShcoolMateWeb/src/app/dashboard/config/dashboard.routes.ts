@@ -21,6 +21,12 @@ export const dashboardRoutes: Routes = [
           .then(m => m.AdminDashboard)
       },
       {
+        path: 'register',
+        canActivate: [adminGuard],
+        loadComponent: () => import('../register/register')
+          .then(m => m.RegisterUser)
+      },
+      {
         path: 'students',
         loadComponent: () => import('../student/student')
           .then(m => m.StudentsPage)

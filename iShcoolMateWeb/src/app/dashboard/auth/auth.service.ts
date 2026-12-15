@@ -31,6 +31,8 @@ export interface SchoolStudent {
   id: string;
   name: string;
   photo: string;
+  fatherName?: string;
+  motherName?: string;
   address?: string;
   className: string;
   section: string;
@@ -278,6 +280,10 @@ export class AuthService {
     className?: string;
     section?: string;
     address?: string;
+    fatherName?: string;
+    motherName?: string;
+    parentEmail?: string;
+    parentMobile?: string;
     emergencyContactName?: string;
     emergencyContactRelationship?: string;
     emergencyContactMobile?: string;
@@ -327,6 +333,8 @@ export class AuthService {
       students.push({
         id,
         name: account.name,
+        fatherName: input.fatherName?.trim() || undefined,
+        motherName: input.motherName?.trim() || undefined,
         address: input.address?.trim() || undefined,
         className: input.className?.trim() || 'Unassigned',
         photo: '/assets/images/default-avatar.svg',
@@ -336,9 +344,9 @@ export class AuthService {
         incharge: 'Pending assignment',
         supervisor: 'Pending assignment',
         principal: 'Sanjit Kushwaha',
-        parent: 'Not linked',
-        parentEmail: '',
-        parentMobile: '',
+        parent: input.fatherName?.trim() || input.motherName?.trim() || 'Not linked',
+        parentEmail: input.parentEmail?.trim().toLowerCase() || '',
+        parentMobile: input.parentMobile?.trim() || '',
         assignments: [],
         status: 'Active'
       });

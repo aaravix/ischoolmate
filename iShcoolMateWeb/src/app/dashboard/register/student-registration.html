@@ -1,0 +1,79 @@
+<form class="register-form w-full max-w-none" (ngSubmit)="register()" #registerForm="ngForm" novalidate>
+  <div class="flex w-full flex-col items-start gap-4 lg:flex-row">
+    <fieldset class="min-w-0 flex-1 space-y-3 rounded-xl border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-semibold text-slate-800">Student details</legend>
+      <div class="register-field">
+        <label for="studentFullName">Full name</label>
+        <input id="studentFullName" name="fullName" type="text" [(ngModel)]="fullName" required minlength="2"
+          autocomplete="name" placeholder="Enter full name">
+      </div>
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="studentEmail">Email address</label>
+          <input id="studentEmail" name="email" type="email" [(ngModel)]="email" required email autocomplete="email"
+            placeholder="name@school.com">
+        </div>
+          <div class="register-field">
+            <label for="studentMobile">Mobile number</label>
+            <input id="studentMobile" name="mobileNumber" type="tel" [(ngModel)]="mobileNumber" required
+              pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10-digit number">
+        </div>
+      </div>
+
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="studentClass">Class (optional)</label>
+          <input id="studentClass" name="className" type="text" [(ngModel)]="className"
+            placeholder="For example, Class 5">
+        </div>
+          <div class="register-field">
+            <label for="studentSection">Section (optional)</label>
+            <input id="studentSection" name="section" type="text" [(ngModel)]="section" placeholder="For example, A">
+        </div>
+      </div>
+
+      <div class="register-field">
+        <label for="studentAddress">Address</label>
+        <textarea id="studentAddress" name="address" [(ngModel)]="address" rows="3" autocomplete="street-address"
+          placeholder="Enter full address"></textarea>
+      </div>
+    </fieldset>
+    <fieldset class="min-w-0 flex-1 space-y-3 rounded-xl border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-semibold text-slate-800">Parent / Guardian details</legend>
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="fatherName">Father's name</label>
+          <input id="fatherName" name="fatherName" type="text" [(ngModel)]="fatherName" autocomplete="off"
+            placeholder="Enter father's name">
+        </div>
+        <div class="register-field">
+          <label for="motherName">Mother's name</label>
+          <input id="motherName" name="motherName" type="text" [(ngModel)]="motherName" autocomplete="off"
+            placeholder="Enter mother's name">
+        </div>
+      </div>
+      <div class="register-grid">
+        <div class="register-field">
+          <label for="parentEmail">Parent / guardian email</label>
+          <input id="parentEmail" name="parentEmail" type="email" [(ngModel)]="parentEmail" email autocomplete="email"
+            placeholder="parent@example.com">
+        </div>
+        <div class="register-field">
+          <label for="parentMobile">Parent / guardian mobile</label>
+          <input id="parentMobile" name="parentMobile" type="tel" [(ngModel)]="parentMobile" pattern="[6-9][0-9]{9}"
+            maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10-digit number">
+        </div>
+      </div>
+    </fieldset>
+  </div>
+  @if (feedback) {
+  <p role="status" class="register-feedback" [class.feedback-success]="success" [class.feedback-error]="!success">{{
+    feedback }}</p>
+  }
+
+  <button type="submit"
+    [disabled]="registerForm.invalid || !isValidEmail() || !isValidMobile() || !isStrongPassword || !passwordsMatch()"
+    class="register-submit">
+    Register Now
+  </button>
+</form>

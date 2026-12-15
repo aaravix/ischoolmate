@@ -80,7 +80,7 @@ describe('AuthService', () => {
     });
   });
 
-  it('stores and shows an address on a registered student record', () => {
+  it('stores address and parent contact details on a registered student record', () => {
     expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
     expect(auth.registerUser({
       name: 'Address Test Student',
@@ -88,12 +88,22 @@ describe('AuthService', () => {
       mobile: '9000000016',
       role: 'STUDENT',
       password: 'Student@123',
-      address: '34 Main Street, Springfield'
+      address: '34 Main Street, Springfield',
+      fatherName: 'Father Test',
+      motherName: 'Mother Test',
+      parentEmail: 'parents@student.test',
+      parentMobile: '9000000020'
     })).toBe('success');
 
     auth.logout();
     expect(auth.login('address.student@ischoolmate.test', 'Student@123')).toBe(true);
-    expect(auth.getStudentsForCurrentUser()[0].address).toBe('34 Main Street, Springfield');
+    expect(auth.getStudentsForCurrentUser()[0]).toMatchObject({
+      address: '34 Main Street, Springfield',
+      fatherName: 'Father Test',
+      motherName: 'Mother Test',
+      parentEmail: 'parents@student.test',
+      parentMobile: '9000000020'
+    });
   });
 
   it('rejects invalid credentials and limits a parent to linked active children', () => {
