@@ -1,0 +1,60 @@
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <table class="w-full min-w-[1080px] border-collapse text-left text-sm">
+    <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+      <tr>
+        <th scope="col" class="px-4 py-3">Student ID</th>
+        <th scope="col" class="px-4 py-3">Student</th>
+        <th scope="col" class="px-4 py-3">Present</th>
+        <th scope="col" class="px-4 py-3">Absent</th>
+        <th scope="col" class="px-4 py-3">Leave</th>
+        <th scope="col" class="px-4 py-3">Attendance</th>
+        <th scope="col" class="px-4 py-3">Administration message</th>
+        <th scope="col" class="px-4 py-3">{{ selectedDate === todayDate ? "Today's status" : 'Selected date' }}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      @for (row of rows; track row.student.id) {
+        <tr class="align-top">
+          <td class="whitespace-nowrap px-4 py-4 font-medium text-slate-700">{{ row.student.id }}</td>
+          <td class="px-4 py-4 font-semibold text-slate-900">{{ row.student.name }}</td>
+          <td class="whitespace-nowrap px-4 py-4 font-semibold text-emerald-700">
+            {{ attendanceCount(row, 'Present') }}
+          </td>
+          <td class="whitespace-nowrap px-4 py-4 font-semibold text-rose-700">
+            {{ attendanceCount(row, 'Absent') }}
+          </td>
+          <td class="whitespace-nowrap px-4 py-4 font-semibold text-sky-700">
+            {{ attendanceCount(row, 'Leave') }}
+          </td>
+          <td class="whitespace-nowrap px-4 py-4 font-semibold"
+            [class.text-emerald-700]="attendancePercentage(row) >= 75"
+            [class.text-amber-700]="attendancePercentage(row) < 75">
+            {{ attendancePercentage(row) }}%
+          </td>
+          <td class="max-w-sm px-4 py-4">
+            @for (notice of row.adminMessages; track notice.id) {
+              <p class="mb-1 text-slate-700 last:mb-0">{{ notice.message }}</p>
+            } @empty {
+              <span class="text-slate-400">No message</span>
+            }
+          </td>
+          <td class="px-4 py-4">
+            @if (canManageAttendance) {
+              <select [attr.aria-label]="'Attendance status for ' + row.student.name"
+                [value]="attendanceStatus(row) ?? ''"
+                (change)="setStatus(row, $any($event.target).value)"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700">
+                <option value="">Select status</option>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Leave">Leave</option>
+              </select>
+            } @else {
+              <span class="font-semibold text-slate-700">{{ attendanceStatus(row) || 'Not recorded' }}</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

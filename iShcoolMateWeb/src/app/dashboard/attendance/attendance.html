@@ -1,0 +1,60 @@
+<section class="space-y-5">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">Class attendance</h2>
+      <p class="mt-1 text-sm text-slate-500">Review student attendance and record a class day.</p>
+    </div>
+    <label class="text-sm font-medium text-slate-700">Attendance date
+      <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="onDateChanged()" [max]="todayDate"
+        class="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2">
+    </label>
+  </header>
+
+  @if (canManageAttendance) {
+    <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2" aria-label="Class filters">
+      <label class="text-sm font-medium text-slate-700">Class
+        <select name="class" [(ngModel)]="selectedClass" (ngModelChange)="onClassChanged()"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          @for (className of classOptions; track className) {
+            <option [value]="className">{{ className }}</option>
+          }
+        </select>
+      </label>
+      <label class="text-sm font-medium text-slate-700">Section
+        <select name="section" [(ngModel)]="selectedSection" (ngModelChange)="onSectionChanged()"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          @for (section of sectionOptions; track section) {
+            <option [value]="section">{{ section }}</option>
+          }
+        </select>
+      </label>
+    </section>
+  }
+
+  @if (feedback) {
+    <p role="status" class="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">{{ feedback }}</p>
+  }
+
+  @if (visibleStudents.length) {
+    <app-attendance-table
+      [rows]="attendanceRows"
+      [selectedDate]="selectedDate"
+      [todayDate]="todayDate"
+      [canManageAttendance]="canManageAttendance"
+      [draftStatuses]="draftStatuses"
+      (attendanceChange)="setDraftStatus($event.student, $event.status)" />
+    @if (canManageAttendance) {
+      <div class="flex justify-end py-4">
+        <button type="button" (click)="submitAttendance()" [disabled]="!canSaveAttendance"
+          class="rounded-lg bg-sky-700 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ actionLabel }}
+        </button>
+      </div>
+    }
+  } @else {
+    <p class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+      @if (canManageAttendance) { No active students are assigned to this class and section. }
+      @else { No student attendance records are available for this account. }
+    </p>
+  }
+</section>

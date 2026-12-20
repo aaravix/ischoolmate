@@ -78,6 +78,14 @@ export interface EmployeeAttendance {
   status: 'Present' | 'Absent';
 }
 
+export interface StudentAttendanceRecord {
+  id: string;
+  studentId: string;
+  date: string;
+  status: 'Present' | 'Absent' | 'Leave';
+  markedBy: string;
+}
+
 interface LoginAccount extends SchoolAccount {
   password: string;
 }
@@ -93,6 +101,7 @@ const ADMISSIONS_KEY = 'ischoolmate.admissions.v1';
 const ACCOUNTS_KEY = 'ischoolmate.accounts.v1';
 const REGISTERED_STUDENTS_KEY = 'ischoolmate.students.v1';
 const EMPLOYEE_ATTENDANCE_KEY = 'ischoolmate.employee-attendance.v1';
+const STUDENT_ATTENDANCE_KEY = 'ischoolmate.student-attendance.v1';
 
 const ACCOUNTS: LoginAccount[] = [
   { id: 'JDKE101', loginRole: 'admin', name: 'Sanjit Kushwaha', email: 'sanjit.kushwaha@ischoolmate.test', mobile: '9000000001', roles: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL'], password: INITIAL_PASSWORD },
@@ -107,13 +116,19 @@ const ACCOUNTS: LoginAccount[] = [
 ];
 
 export const SCHOOL_STUDENTS: SchoolStudent[] = [
-  { id: 'JDKS101', name: 'Aarav Kushwaha', photo: '/assets/images/default-avatar.svg', address: "abc", className: 'Class 5', section: 'A', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'San Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
-  { id: 'JDKS102', name: 'Aayan Kushwaha', photo: '/assets/images/default-avatar.svg', address: "def", className: 'Class 4', section: 'A', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Jit Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
-  { id: 'JDKS103', name: 'Ayansh Kushwaha', photo: '/assets/images/default-avatar.svg', address: "ghi", className: 'Class 3', section: 'B', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kush Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
-  { id: 'JDKS104', name: 'Vishal Kushwaha', photo: '/assets/images/default-avatar.svg', address: "jkl", className: 'Class 6', section: 'A', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sanju Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
-  { id: 'JDKS105', name: 'Navya Kushwaha', photo: '/assets/images/default-avatar.svg', address: "mno", className: 'Class 2', section: 'A', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sam Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
+  { id: 'JDKS101', name: 'Aa Kushwaha', photo: '/assets/images/default-avatar.svg', address: "abc", className: '5', section: 'A', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'San Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
+  { id: 'JDKS102', name: 'Aayan Kushwaha', photo: '/assets/images/default-avatar.svg', address: "def", className: '4', section: 'B', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Jit Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
+  { id: 'JDKS103', name: 'Ayansh Kushwaha', photo: '/assets/images/default-avatar.svg', address: "ghi", className: '3', section: 'A', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kush Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
+  { id: 'JDKS104', name: 'Vishal Kushwaha', photo: '/assets/images/default-avatar.svg', address: "jkl", className: '5', section: 'B', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sanju Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
+  { id: 'JDKS105', name: 'Navya Kushwaha', photo: '/assets/images/default-avatar.svg', address: "mno", className: '4', section: 'A', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sam Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
   { id: 'JDKS106', name: 'Divyanshi Mourya', photo: '/assets/images/default-avatar.svg', address: "pqr", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Parmod', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' },
-  { id: 'JDKS107', name: 'Sweta Mourya', photo: '/assets/images/default-avatar.svg', address: "stu", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kumar ', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' }
+  { id: 'JDKS107', name: 'Aarav Kushwaha', photo: '/assets/images/default-avatar.svg', address: "abc", className: '3', section: 'B', attendance: 94, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'San Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Fractions practice', 'Plants and their uses'], status: 'Active' },
+  { id: 'JDKS108', name: 'ASK Kushwaha', photo: '/assets/images/default-avatar.svg', address: "def", className: '5', section: 'A', attendance: 91, subjects: ['English', 'Mathematics', 'Science', 'Hindi'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Jit Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Reading log', 'Water cycle worksheet'], status: 'Active' },
+  { id: 'JDKS109', name: 'AMK Kushwaha', photo: '/assets/images/default-avatar.svg', address: "ghi", className: '3', section: 'B', attendance: 96, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kush Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Number patterns', 'My neighbourhood'], status: 'Active' },
+  { id: 'JDKS110', name: 'VDK Kushwaha', photo: '/assets/images/default-avatar.svg', address: "jkl", className: '4', section: 'A', attendance: 89, subjects: ['English', 'Mathematics', 'Science', 'Social Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sanju Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Geometry exercise', 'Local history notes'], status: 'Active' },
+  { id: 'JDKS111', name: 'NDK Kushwaha', photo: '/assets/images/default-avatar.svg', address: "mno", className: '5', section: 'B', attendance: 98, subjects: ['English', 'Mathematics', 'Environmental Studies'], incharge: 'Manju Kumari', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Sam Kushwaha', parentEmail: 'parent@ischoolmate.test', parentMobile: '9000000010', assignments: ['Story reading', 'Shapes around us'], status: 'Active' },
+  { id: 'JDKS112', name: 'DPM Mourya', photo: '/assets/images/default-avatar.svg', address: "pqr", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Parmod', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' },
+  { id: 'JDKS113', name: 'Sweta Mourya', photo: '/assets/images/default-avatar.svg', address: "stu", className: 'Pending', section: '—', attendance: 0, subjects: [], incharge: 'Pending assignment', supervisor: 'Manish Kushwaha', principal: 'Sanjit Kushwaha', parent: 'Kumar ', parentEmail: '', parentMobile: '', assignments: [], status: 'Pending admission' }
 ];
 
 const DEFAULT_NOTIFICATIONS: SchoolNotification[] = [
@@ -200,6 +215,108 @@ export class AuthService {
       );
     }
     return students.filter(student => student.id === user.id);
+  }
+
+  getStudentsForAttendance(): SchoolStudent[] {
+    const user = this.currentUser();
+    if (!user) return [];
+
+    if (hasRoleAccess(user.roles, 'TEACHER')) {
+      const statuses = this.readJson<Record<string, SchoolStudent['status']>>(ADMISSIONS_KEY) ?? {};
+      const registeredStudents = this.readJson<SchoolStudent[]>(REGISTERED_STUDENTS_KEY) ?? [];
+      return [...SCHOOL_STUDENTS, ...registeredStudents]
+        .map(student => ({ ...student, status: statuses[student.id] ?? student.status }))
+        .filter(student => student.status === 'Active');
+    }
+
+    return this.getStudentsForCurrentUser().filter(student => student.status === 'Active');
+  }
+
+  getStudentAttendanceRecords(studentId: string): StudentAttendanceRecord[] {
+    if (!this.getStudentsForAttendance().some(student => student.id === studentId)) return [];
+    return (this.readJson<StudentAttendanceRecord[]>(STUDENT_ATTENDANCE_KEY) ?? [])
+      .filter(record => record.studentId === studentId)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  markStudentAttendance(studentId: string, date: string, status: StudentAttendanceRecord['status']): boolean {
+    const user = this.currentUser();
+    if (!user || !hasRoleAccess(user.roles, 'TEACHER')) return false;
+    if (status !== 'Present' && status !== 'Absent' && status !== 'Leave') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > this.localDate()) return false;
+    const [year, month, day] = date.split('-').map(Number);
+    if (new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) !== date) return false;
+    if (!this.getStudentsForAttendance().some(student => student.id === studentId)) return false;
+
+    const records = this.readJson<StudentAttendanceRecord[]>(STUDENT_ATTENDANCE_KEY) ?? [];
+    const uniqueRecords = records.filter(record => record.studentId !== studentId || record.date !== date);
+    uniqueRecords.push({
+      id: `${studentId}-${date}`,
+      studentId,
+      date,
+      status,
+      markedBy: user.id
+    });
+    this.writeJson(STUDENT_ATTENDANCE_KEY, uniqueRecords);
+    return true;
+  }
+
+  saveStudentAttendanceBatch(
+    date: string,
+    marks: Array<{ studentId: string; status: StudentAttendanceRecord['status'] }>
+  ): boolean {
+    const user = this.currentUser();
+    if (!user || !hasRoleAccess(user.roles, 'TEACHER') || marks.length === 0) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > this.localDate()) return false;
+    const [year, month, day] = date.split('-').map(Number);
+    if (new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) !== date) return false;
+
+    const studentIds = marks.map(mark => mark.studentId);
+    if (new Set(studentIds).size !== studentIds.length) return false;
+    if (!marks.every(mark =>
+      (mark.status === 'Present' || mark.status === 'Absent' || mark.status === 'Leave')
+      && this.getStudentsForAttendance().some(student => student.id === mark.studentId)
+    )) return false;
+
+    const updatedIds = new Set(studentIds);
+    const records = (this.readJson<StudentAttendanceRecord[]>(STUDENT_ATTENDANCE_KEY) ?? [])
+      .filter(record => record.date !== date || !updatedIds.has(record.studentId));
+    records.push(...marks.map(mark => ({
+      id: `${mark.studentId}-${date}`,
+      studentId: mark.studentId,
+      date,
+      status: mark.status,
+      markedBy: user.id
+    })));
+    this.writeJson(STUDENT_ATTENDANCE_KEY, records);
+    return true;
+  }
+
+  getStudentAdminMessages(studentId: string): SchoolNotification[] {
+    if (!this.getStudentsForAttendance().some(student => student.id === studentId)) return [];
+    const notices = this.readJson<SchoolNotification[]>(NOTIFICATIONS_KEY) ?? DEFAULT_NOTIFICATIONS;
+    return notices
+      .filter(notice => notice.recipientId === studentId)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  sendStudentAdminMessage(studentId: string, message: string): boolean {
+    if (!this.hasRoleAccess('ADMINISTRATOR') || !message.trim()) return false;
+    const student = [...SCHOOL_STUDENTS, ...(this.readJson<SchoolStudent[]>(REGISTERED_STUDENTS_KEY) ?? [])]
+      .find(item => item.id === studentId && item.status === 'Active');
+    if (!student) return false;
+
+    const notices = this.readJson<SchoolNotification[]>(NOTIFICATIONS_KEY) ?? DEFAULT_NOTIFICATIONS;
+    notices.unshift({
+      id: `admin-note-${Date.now()}-${notices.length}`,
+      recipientId: student.id,
+      title: 'Administration message',
+      message: message.trim(),
+      date: this.localDate(),
+      read: false
+    });
+    this.writeJson(NOTIFICATIONS_KEY, notices);
+    return true;
   }
 
   getEmployeeDirectory(): SchoolEmployee[] {
@@ -539,6 +656,11 @@ export class AuthService {
 
   private writeStorage(key: string, value: string): void {
     if (this.isBrowser) localStorage.setItem(key, value);
+  }
+
+  private localDate(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   }
 
 }

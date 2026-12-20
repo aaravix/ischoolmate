@@ -254,6 +254,33 @@ describe('AuthService', () => {
     expect(auth.resetPassword('sanjit.kushwaha@ischoolmate.test', 'NewAdmin@123')).toBe(false);
   });
 
+  it('lets teachers mark and update active student attendance for today or past dates', () => {
+    expect(auth.login('manju.kumari@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.getStudentsForAttendance().some(student => student.id === 'JDKS101')).toBe(true);
+    expect(auth.markStudentAttendance('JDKS101', '2026-12-14', 'Present')).toBe(true);
+    expect(auth.markStudentAttendance('JDKS101', '2026-12-14', 'Absent')).toBe(true);
+    expect(auth.getStudentAttendanceRecords('JDKS101')).toEqual([
+      expect.objectContaining({ studentId: 'JDKS101', date: '2026-12-14', status: 'Absent' })
+    ]);
+    expect(auth.markStudentAttendance('JDKS101', '2027-01-01', 'Present')).toBe(false);
+    expect(auth.markStudentAttendance('unknown-student', '2026-12-14', 'Present')).toBe(false);
+  });
+
+  it('lets administrators send a message for one active student', () => {
+    expect(auth.login('sanjit.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.sendStudentAdminMessage('JDKS101', 'Please meet the principal after class.')).toBe(true);
+    expect(auth.getStudentAdminMessages('JDKS101')[0]).toMatchObject({
+      recipientId: 'JDKS101',
+      title: 'Administration message',
+      message: 'Please meet the principal after class.'
+    });
+    expect(auth.sendStudentAdminMessage('JDKS101', '   ')).toBe(false);
+
+    auth.logout();
+    expect(auth.login('manju.kumari@ischoolmate.test', 'School@123')).toBe(true);
+    expect(auth.getStudentAdminMessages('JDKS101')[0].message).toBe('Please meet the principal after class.');
+  });
+
   it('rejects account creation and password resets without management access', () => {
     expect(auth.login('aarav.kushwaha@ischoolmate.test', 'School@123')).toBe(true);
     expect(auth.registerUser({

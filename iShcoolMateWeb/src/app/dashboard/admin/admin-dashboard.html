@@ -33,3 +33,23 @@
     }
   </div>
 </section>
+<section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+  <h3 class="font-bold text-slate-900">Send a student message</h3>
+  <p class="mt-1 text-sm text-slate-500">Share an administration note with an individual student.</p>
+  <form class="mt-4 grid gap-4 md:grid-cols-[minmax(220px,1fr)_2fr_auto] md:items-end" (ngSubmit)="sendStudentMessage()">
+    <label class="text-sm font-medium text-slate-700">Student
+      <select name="messageStudent" [(ngModel)]="selectedMessageStudentId" required
+        class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3">
+        <option value="" disabled>Select student</option>
+        @for (student of activeStudents; track student.id) {
+          <option [value]="student.id">{{ student.name }} · {{ student.id }}</option>
+        }
+      </select>
+    </label>
+    <label class="text-sm font-medium text-slate-700">Message
+      <textarea name="studentAdminMessage" [(ngModel)]="studentAdminMessage" required rows="2"
+        class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Write a note for the student"></textarea>
+    </label>
+    <button type="submit" class="rounded-lg bg-sky-700 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-800">Send message</button>
+  </form>
+</section>
