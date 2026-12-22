@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/auth/login"
                         ).permitAll()
+                        //.requestMatchers("/api/auth/generate-password").permitAll()
 
                         // Everything else requires authentication
                         .anyRequest().authenticated()

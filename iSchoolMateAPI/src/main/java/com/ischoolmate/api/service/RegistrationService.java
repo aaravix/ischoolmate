@@ -27,6 +27,8 @@ import com.ischoolmate.api.repository.TeacherRepository;
 import com.ischoolmate.api.repository.UserRepository;
 import com.ischoolmate.api.util.PublicIdGenerator;
 
+import java.util.Locale;
+
 @Service
 public class RegistrationService {
 
@@ -107,8 +109,8 @@ public class RegistrationService {
     }
 
     private User createUser(String email, String number, String fullName) {
-        String normalizedEmail = email.trim();
-        return userRepository.findByEmailIgnoreCase(normalizedEmail)
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        return userRepository.findByEmail(normalizedEmail)
                 .orElseGet(() -> {
                     User user = new User();
                     user.setUserId(PublicIdGenerator.generate());
