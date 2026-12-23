@@ -72,3 +72,8 @@ Response: {
         "fullName": null
     }
 }
+
+Authorization: Bearer yJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJzYW5qaXRAZ21haWwuY29tIiwidWlkIjoxLCJpYXQiOjE3OTc4NzExNTYsImV4cCI6MTc5Nzg3NDc1Nn0.MwAkgwDgYfZ1fJDfYWX3viDqdZ265l_irJbBXMsMszh3bTSAJawvZvEIxk0kmIOF
+
+
+Authorization: Bearer accessTokeneyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJzYW5qaXRAZ21haWwuY29tIiwidWlkIjoxLCJpYXQiOjE3OTc4NzE0MDgsImV4cCI6MTc5Nzg3NTAwOH0.Hqjhf8Nr5EDpKmk3vfv1JKVWBIGWBtuFtslHwRWIc6dDCILPusiq66k2EecjNS1C

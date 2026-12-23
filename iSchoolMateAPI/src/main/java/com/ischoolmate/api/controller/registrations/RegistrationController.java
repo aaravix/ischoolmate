@@ -16,7 +16,7 @@ import com.ischoolmate.api.service.RegistrationService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/registrations")
+@RequestMapping("/registrations")
 public class RegistrationController {
 
     private final RegistrationService registrationService;
